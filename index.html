@@ -315,12 +315,6 @@
 <main id="screen-home" class="game-screen is-active" aria-label="ホーム画面">
 <section class="intro">
  <div class="hero"><div class="eyebrow">YOUR DAILY ADVENTURE</div><h2>今日の一歩で、<br><em>未来の自分を進化させる。</em></h2><p class="hero-sub">小さな習慣が経験値になる。1日ずつ積み重ねて、<br>あなただけの相棒を育てていこう。</p><div class="hero-counters"><div class="counter"><strong id="todayDone">0/0</strong><label>今日の達成（進行中の全項目）</label></div><div class="counter"><strong id="totalXp">0</strong><label>開始日以降の XP</label></div></div>
-  <div class="group-streaks" id="groupStreaks" aria-label="グループ別連続記録">
-   <div class="group-streak" data-group="investment"><div class="group-title">自己投資</div><div class="group-amount"><span id="streakInvestment">0</span> <small>日連続</small></div><div class="group-message" id="streakInvestmentToday">今日の達成待ち</div></div>
-   <div class="group-streak" data-group="wellbeing"><div class="group-title">良習慣</div><div class="group-amount"><span id="streakWellbeing">0</span> <small>日連続</small></div><div class="group-message" id="streakWellbeingToday">今日の達成待ち</div></div>
-   <div class="group-streak" data-group="exercise"><div class="group-title">運動</div><div class="group-amount"><span id="streakExercise">0</span> <small>日連続</small></div><div class="group-message" id="streakExerciseToday">今日の達成待ち</div></div>
-  </div>
- <div class="daily-quest" id="dailyQuest" aria-live="polite"><div class="daily-quest-icon" aria-hidden="true">⚔️</div><div class="daily-quest-main"><strong id="dailyQuestTitle">今日の冒険</strong><small id="dailyQuestText">小さな一歩から始めましょう</small></div><button type="button" class="daily-quest-action" id="dailyQuestJump">習慣へ</button></div>
  <section class="g7-quest-panel" id="questPanel" data-phase="choose" aria-label="行動を始めるデイリークエスト">
   <div class="g7-quest-top"><div><small class="g7-quest-eyebrow">G7 DAILY QUEST · 行動から始まる冒険</small><strong>今日の一歩を、相棒と始めよう</strong></div><span class="g7-quest-phase" id="questPhaseLabel">出発前</span></div>
   <p class="g7-quest-prompt" id="questPrompt">今から取り組む習慣を選ぶと、クエストが始まります。</p>
@@ -339,6 +333,13 @@
   <div class="g7-boss-preview"><div class="g7-boss-top"><strong id="questBossName">今週のボス</strong><span id="questBossHp">確認中</span></div><div class="g7-boss-meter" aria-label="ボス攻略進捗"><i id="questBossFill"></i></div><p class="g7-boss-note" id="questBossNote">週間ミッションの進捗と連動します。</p></div>
   <p class="g7-quest-note">開始だけでは習慣達成になりません。時間は目安です。従来どおり後からまとめてチェックしても大丈夫です。</p>
  </section>
+  <div class="group-streaks" id="groupStreaks" aria-label="グループ別連続記録">
+   <div class="group-streak" data-group="investment"><div class="group-title">自己投資</div><div class="group-amount"><span id="streakInvestment">0</span> <small>日連続</small></div><div class="group-message" id="streakInvestmentToday">今日の達成待ち</div></div>
+   <div class="group-streak" data-group="wellbeing"><div class="group-title">良習慣</div><div class="group-amount"><span id="streakWellbeing">0</span> <small>日連続</small></div><div class="group-message" id="streakWellbeingToday">今日の達成待ち</div></div>
+   <div class="group-streak" data-group="exercise"><div class="group-title">運動</div><div class="group-amount"><span id="streakExercise">0</span> <small>日連続</small></div><div class="group-message" id="streakExerciseToday">今日の達成待ち</div></div>
+  </div>
+ <div class="daily-quest" id="dailyQuest" aria-live="polite"><div class="daily-quest-icon" aria-hidden="true">⚔️</div><div class="daily-quest-main"><strong id="dailyQuestTitle">今日の冒険</strong><small id="dailyQuestText">小さな一歩から始めましょう</small></div><button type="button" class="daily-quest-action" id="dailyQuestJump">習慣へ</button></div>
+
  <div class="world-peek" id="worldPeek" aria-label="相棒との探索エリア">
    <div class="world-peek-top"><span id="worldPeekIcon" class="world-peek-icon" aria-hidden="true">🏕️</span>
     <div class="world-peek-info"><small class="world-peek-eyebrow">相棒との冒険 · 現在地</small>
