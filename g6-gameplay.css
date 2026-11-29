@@ -95,3 +95,39 @@
 .steps-actions button{white-space:nowrap}
 .steps-foot>small{min-width:0}
 @media(max-width:430px){.steps-foot{align-items:flex-start;gap:8px;flex-wrap:wrap}.steps-actions{margin-left:auto}}
+
+
+/* G7: pre-action quest loop — compact on mobile, no forced daily streaks. */
+.g7-quest-panel{margin:13px 0 2px;padding:15px;border:1px solid rgba(167,139,250,.46);border-radius:16px;background:linear-gradient(145deg,rgba(98,67,167,.22),rgba(27,68,84,.22));position:relative;overflow:hidden}
+.g7-quest-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.g7-quest-top strong{display:block;font-size:16px;line-height:1.45}
+.g7-quest-eyebrow{display:block;color:#bcb0ff;font-weight:850;letter-spacing:.08em;font-size:10px}
+.g7-quest-phase{white-space:nowrap;border-radius:30px;padding:6px 9px;background:#303b57;color:#d8e2ff;font-size:11px;font-weight:800}
+.g7-quest-panel[data-phase="active"] .g7-quest-phase{color:#b9fff0;background:#175247}
+.g7-quest-panel[data-phase="completed"] .g7-quest-phase{color:#ffe4a9;background:#64502d}
+.g7-quest-prompt{color:#c9d2ed;font-size:12px;line-height:1.65;margin:7px 0 11px}
+.g7-quest-pick{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:9px;margin-bottom:11px}
+.g7-quest-pick label{display:grid;gap:4px;font-size:10px;font-weight:800;color:#b8c4e2}
+.g7-quest-pick select{width:100%;min-width:0;background:#1e2842;color:#f7f8ff;border:1px solid #556383;border-radius:9px;padding:9px 8px;font-size:13px}
+.g7-quest-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g7-quest-actions button{background:linear-gradient(110deg,#8b69ec,#5bbed2);color:#0f1630;padding:10px 15px;border-radius:10px;font-size:12px;font-weight:900;min-height:40px}
+.g7-quest-actions button.g7-secondary{background:#29334e;color:#cbd6ef;border:1px solid #465473}
+.g7-quest-actions button[hidden],.g7-quest-panel [hidden]{display:none!important}
+.g7-quest-actions button:disabled{opacity:.55;cursor:not-allowed}
+.g7-quest-active{display:grid;gap:7px;margin:3px 0 11px}
+.g7-quest-active-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.g7-quest-active-name{font-size:13px;color:#f5e2ac}
+.g7-quest-time{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:#a5f3e2}
+.g7-quest-meter,.g7-boss-meter{background:#2b3551;border-radius:99px;height:8px;overflow:hidden}
+.g7-quest-meter>i,.g7-boss-meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#92a5ff,#5eead4);transition:width .3s}
+.g7-boss-preview{border-top:1px solid #475173;margin-top:12px;padding-top:10px}
+.g7-boss-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#c9d1ea}
+.g7-boss-top strong{color:#f1e5c4}
+.g7-boss-meter{margin:7px 0;height:6px}
+.g7-boss-meter>i{background:linear-gradient(90deg,#edb2ff,#8a6cdb)}
+.g7-boss-note,.g7-quest-note,.g7-quest-impact{font-size:10px;line-height:1.55;color:#aeb9d9;margin:6px 0 0}
+.g7-quest-impact{font-size:12px;font-weight:850;color:#f2dcaa}
+.g7-quest-panel.g7-quest-strike{animation:g7-quest-hit .7s ease-out}
+@keyframes g7-quest-hit{0%{box-shadow:0 0 0 0 rgba(94,234,212,.65)}45%{box-shadow:0 0 0 9px rgba(94,234,212,.18)}100%{box-shadow:0 0 0 0 rgba(94,234,212,0)}}
+@media(max-width:410px){.g7-quest-panel{padding:12px}.g7-quest-top strong{font-size:14px}.g7-quest-pick{grid-template-columns:minmax(0,1fr) 97px}}
+@media(prefers-reduced-motion:reduce){.g7-quest-panel.g7-quest-strike{animation:none}.g7-quest-meter>i,.g7-boss-meter>i{transition:none}}

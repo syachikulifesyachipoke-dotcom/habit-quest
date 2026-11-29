@@ -65,5 +65,40 @@
    focus,badge,nextBadge
   };
  }
- root.HabitQuestDailyAdventure=Object.freeze({describe,BADGES});
+
+ /* G7: a local-only intention/session UI. Starting never checks a habit,
+  * earns XP/coins, or changes the canonical daily adventure.
+  * The existing tracker remains the sole completion write path. */
+ const QUEST_MINUTES=Object.freeze([5,10,25]);
+ function questSnapshot(input){
+  const today=validDate(input?.today)?input.today:null;
+  const now=Number.isFinite(Number(input?.now))?Number(input.now):Date.now();
+  const habits=Array.isArray(input?.habits)?input.habits:[];
+  const checks=input?.checks&&typeof input.checks==='object'?input.checks:{};
+  const archived=typeof input?.archived==='function'?input.archived:()=>false;
+  const activeOn=typeof input?.activeOn==='function'?input.activeOn:()=>true;
+  const eligible=today?habits.filter(h=>manual(h)&&!archived(h)&&activeOn(h,today)):[];
+  const choices=eligible.filter(h=>checks?.[today]?.[h.id]!==true);
+  const requested=choices.find(h=>h.id===input?.selectedId);
+  const recommended=choices.find(h=>h.id===input?.recommendedId);
+  const suggestion=requested||recommended||choices[0]||null;
+  const raw=input?.session;
+  const validSession=raw&&today&&raw.day===today&&
+    eligible.some(h=>h.id===raw.habitId)&&
+    Number.isSafeInteger(raw.startedAt)&&raw.startedAt>0&&raw.startedAt<=now+60000&&
+    QUEST_MINUTES.includes(raw.minutes);
+  const session=validSession?{day:raw.day,habitId:raw.habitId,startedAt:raw.startedAt,minutes:raw.minutes}:null;
+  const completed=!!session&&checks?.[today]?.[session.habitId]===true;
+  const phase=session?(completed?'completed':'active'):choices.length?'choose':eligible.length?'done':'empty';
+  const habit=session?eligible.find(h=>h.id===session.habitId):suggestion;
+  const remainingMs=session?Math.max(0,session.startedAt+session.minutes*60000-now):0;
+  const totalMs=session?session.minutes*60000:0;
+  const timeLeftSeconds=Math.ceil(remainingMs/1000);
+  const progress=totalMs?Math.min(100,Math.max(0,Math.round(100*(1-remainingMs/totalMs)))):0;
+  return {phase,choices:choices.map(h=>({id:h.id,name:h.name})),
+   selectedId:suggestion?.id||null,habitId:habit?.id||null,habitName:habit?.name||null,
+   session,remainingMs,timeLeftSeconds,progress,expired:phase==='active'&&remainingMs===0};
+ }
+
+ root.HabitQuestDailyAdventure=Object.freeze({describe,BADGES,QUEST_MINUTES,questSnapshot});
 })(typeof window==='undefined'?globalThis:window);

@@ -315,12 +315,31 @@
 <main id="screen-home" class="game-screen is-active" aria-label="ホーム画面">
 <section class="intro">
  <div class="hero"><div class="eyebrow">YOUR DAILY ADVENTURE</div><h2>今日の一歩で、<br><em>未来の自分を進化させる。</em></h2><p class="hero-sub">小さな習慣が経験値になる。1日ずつ積み重ねて、<br>あなただけの相棒を育てていこう。</p><div class="hero-counters"><div class="counter"><strong id="todayDone">0/0</strong><label>今日の達成（進行中の全項目）</label></div><div class="counter"><strong id="totalXp">0</strong><label>開始日以降の XP</label></div></div>
+ <section class="g7-quest-panel" id="questPanel" data-phase="choose" aria-label="行動を始めるデイリークエスト">
+  <div class="g7-quest-top"><div><small class="g7-quest-eyebrow">G7 DAILY QUEST · 行動から始まる冒険</small><strong>今日の一歩を、相棒と始めよう</strong></div><span class="g7-quest-phase" id="questPhaseLabel">出発前</span></div>
+  <p class="g7-quest-prompt" id="questPrompt">今から取り組む習慣を選ぶと、クエストが始まります。</p>
+  <div class="g7-quest-pick" id="questPicker">
+   <label>挑戦する習慣<select id="questHabitChoice" aria-label="今日のクエストにする習慣"></select></label>
+   <label>最初の一歩<select id="questMinutes" aria-label="行動の目安時間"><option value="5">5分</option><option value="10">10分</option><option value="25">25分</option></select></label>
+  </div>
+  <div class="g7-quest-active" id="questActive" hidden><div class="g7-quest-active-top"><strong class="g7-quest-active-name" id="questActiveName">冒険中</strong><span class="g7-quest-time" id="questCountdown" role="timer" aria-label="行動の目安残り時間">05:00</span></div><div class="g7-quest-meter" aria-label="時間の経過"><i id="questTimeFill"></i></div></div>
+  <div class="g7-quest-actions">
+   <button type="button" id="questStart">クエストに出発</button>
+   <button type="button" id="questFinish" hidden>できた！ 達成を記録</button>
+   <button type="button" id="questNext" hidden>次のクエストを選ぶ</button>
+   <button type="button" class="g7-secondary" id="questCancel" hidden>別の習慣にする</button>
+  </div>
+  <p class="g7-quest-impact" id="questImpact" role="status" aria-live="polite"></p>
+  <div class="g7-boss-preview"><div class="g7-boss-top"><strong id="questBossName">今週のボス</strong><span id="questBossHp">確認中</span></div><div class="g7-boss-meter" aria-label="ボス攻略進捗"><i id="questBossFill"></i></div><p class="g7-boss-note" id="questBossNote">週間ミッションの進捗と連動します。</p></div>
+  <p class="g7-quest-note">開始だけでは習慣達成になりません。時間は目安です。従来どおり後からまとめてチェックしても大丈夫です。</p>
+ </section>
   <div class="group-streaks" id="groupStreaks" aria-label="グループ別連続記録">
    <div class="group-streak" data-group="investment"><div class="group-title">自己投資</div><div class="group-amount"><span id="streakInvestment">0</span> <small>日連続</small></div><div class="group-message" id="streakInvestmentToday">今日の達成待ち</div></div>
    <div class="group-streak" data-group="wellbeing"><div class="group-title">良習慣</div><div class="group-amount"><span id="streakWellbeing">0</span> <small>日連続</small></div><div class="group-message" id="streakWellbeingToday">今日の達成待ち</div></div>
    <div class="group-streak" data-group="exercise"><div class="group-title">運動</div><div class="group-amount"><span id="streakExercise">0</span> <small>日連続</small></div><div class="group-message" id="streakExerciseToday">今日の達成待ち</div></div>
   </div>
  <div class="daily-quest" id="dailyQuest" aria-live="polite"><div class="daily-quest-icon" aria-hidden="true">⚔️</div><div class="daily-quest-main"><strong id="dailyQuestTitle">今日の冒険</strong><small id="dailyQuestText">小さな一歩から始めましょう</small></div><button type="button" class="daily-quest-action" id="dailyQuestJump">習慣へ</button></div>
+
  <div class="world-peek" id="worldPeek" aria-label="相棒との探索エリア">
    <div class="world-peek-top"><span id="worldPeekIcon" class="world-peek-icon" aria-hidden="true">🏕️</span>
     <div class="world-peek-info"><small class="world-peek-eyebrow">相棒との冒険 · 現在地</small>
@@ -829,7 +848,7 @@ for(const spec of orderedGroups){
 $('tracker').classList.toggle('auto-open',mobileAutoExpanded);$('tracker').innerHTML=html;const percentage=w.target?Math.min(100,Math.round(100*w.done/w.target)):0;$('ring').style.background=`conic-gradient(var(--mint) ${percentage}%,#323851 ${percentage}%)`;$('weekRate').textContent=percentage+'%';$('weekCount').textContent=`${w.done} / ${w.target} 回`;const earned=state.rewardedWeeks.includes(dayKey(start));$('chest').classList.toggle('unlocked',earned);$('chestEmoji').innerHTML=habitIconSvg(earned?'trophy':'gift');$('chestTitle').textContent=earned?'週間ミッションクリア！':'ウィークリー宝箱';$('chestText').textContent=earned?'+100 XP を獲得済み':'全目標達成で +100 XP';const keyMilestones=[EVO[stageNo],EVO[stageNo+1],EVO[EVO.length-1]].filter(Boolean);
 $('evoList').innerHTML=[...new Map(keyMilestones.map(e=>[e.lv,e])).values()].map(e=>`<div class="evo-item ${s.level<e.lv?'locked':''} ${e.lv===EVO[stageNo].lv?'current':''}"><div class="evo-emoji">${s.level<e.lv?'◆':e.emoji}</div><div><strong>Lv.${e.lv} ${e.name}</strong><small>${e.desc}</small></div></div>`).join('');
 $('evoAllList').innerHTML=LEVEL_ATLAS.map(item=>`<div class="evo-level ${item.lv<=s.level?'unlocked':'locked'} ${item.major?'milestone':''} ${item.lv===s.level?'current':''}"><span class="evo-level-num">Lv.${item.lv}</span><span class="evo-level-name">${item.major?(item.lv<=s.level?EVO.find(e=>e.lv===item.lv).emoji:'◆')+' '+esc(item.label):esc(item.label)}</span><span class="evo-level-state">${item.lv<=s.level?'達成':'未解放'}</span></div>`).join('');
-renderDailyAdventure(today);renderAnalytics();renderArchivedHabits();renderArt();renderOura();updateOuraAutoStatus();renderGamePanels();renderWeeklyBoss();renderStepsPanel();}
+renderQuestLoop(today,renderDailyAdventure(today));renderAnalytics();renderArchivedHabits();renderArt();renderOura();updateOuraAutoStatus();renderGamePanels();renderWeeklyBoss();renderStepsPanel();}
 
 /* G3: five real screens, a free cosmetics collection and a gentle first-week story. */
 let activeGameScreen='home',selectedEventChapter=null,unlockNextView='events';
@@ -1088,6 +1107,7 @@ function initGameShell(){
   setTimeout(()=>URL.revokeObjectURL(u),2000);
   $('reminderHelp').textContent='カレンダー用ファイルを作成しました。端末で予定を取り込み、通知が有効か確認してください。自動起動はできません。';
  };
+ initQuestLoop();
  $('characterGoHome').onclick=()=>setGameScreen('home');
  $('eventGoHome').onclick=()=>{setGameScreen('home');$('dailyQuestJump').click()};
  $('eventMapOpen').onclick=()=>$('worldMapOpen').click();
@@ -1162,7 +1182,130 @@ function renderDailyAdventure(today){
   '次の称号「'+data.nextBadge.name+'」まであと'+(data.nextBadge.days-data.activeDays)+'日（累計'+data.activeDays+'日）':
   '累計'+data.activeDays+'日達成！ 全称号を獲得しました';
  renderWorldExploration(data);
+ return data;
 }
+
+/* G7: intention -> real-world action -> existing tracker check -> immediate feedback.
+ * Only the local presentation session is new; canonical XP/coins/weekly targets
+ * and Supabase state are handled exclusively by the original tracker path. */
+let questSelectedId=null,questSelectedOwner=null,questLiveModel=null,questImpactCopy='';
+const questFallback={key:null,session:null};
+function questSessionKey(){return KEY+'-g7-quest-'+(cloud.user?.id||'guest')}
+function readQuestSession(){
+ const key=questSessionKey();
+ if(questFallback.key===key)return questFallback.session;
+ try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):null}catch(_){return null}
+}
+function writeQuestSession(session){
+ const key=questSessionKey();
+ questFallback.key=key;questFallback.session=session;
+ try{if(session)localStorage.setItem(key,JSON.stringify(session));else localStorage.removeItem(key)}catch(_){}
+}
+function questModel(today,daily,now=Date.now()){
+ return window.HabitQuestDailyAdventure.questSnapshot({
+  today,now,habits:state.habits,checks:state.checks,session:readQuestSession(),
+  selectedId:questSelectedId,recommendedId:daily?.focus?.id,
+  activeOn:window.HabitQuestLifecycle.activeOn,
+  archived:window.HabitQuestLifecycle.archived
+ });
+}
+function setQuestClock(model){
+ const remaining=model.timeLeftSeconds;
+ $('questCountdown').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ $('questTimeFill').style.width=model.progress+'%';
+}
+function renderQuestLoop(today,daily){
+ const owner=questSessionKey();
+ if(questSelectedOwner!==owner){questSelectedOwner=owner;questSelectedId=null;questImpactCopy=''}
+ const model=questModel(today,daily);
+ questLiveModel=model;
+ const panel=$('questPanel'),phase=model.phase;
+ panel.dataset.phase=phase;
+ $('questPhaseLabel').textContent=phase==='choose'?'出発前':phase==='active'?'挑戦中':phase==='completed'?'達成！':phase==='done'?'本日完了':'お休み';
+ $('questPicker').hidden=phase!=='choose';
+ $('questStart').hidden=phase!=='choose';
+ $('questFinish').hidden=phase!=='active';
+ $('questCancel').hidden=phase!=='active';
+ $('questNext').hidden=phase!=='completed';
+ $('questActive').hidden=phase!=='active'&&phase!=='completed';
+ const select=$('questHabitChoice');
+ select.innerHTML=model.choices.map(h=>'<option value="'+esc(h.id)+'">'+esc(h.name)+'</option>').join('');
+ select.value=model.selectedId||'';
+ $('questStart').disabled=phase!=='choose';
+ if(phase==='choose'){
+  $('questPrompt').textContent='「'+model.habitName+'」を始めよう。まずは少しだけでOK。';
+ }else if(phase==='active'){
+  $('questPrompt').textContent=model.expired?
+   '目安の時間になりました。実行できたら達成を記録しよう。続けても大丈夫です。':
+   'いまは「'+model.habitName+'」の時間。現実の行動に集中しよう！';
+ }else if(phase==='completed'){
+  $('questPrompt').textContent='「'+model.habitName+'」を達成！相棒と冒険を進めました。';
+ }else if(phase==='done'){
+  $('questPrompt').textContent='今日の手動習慣はすべて記録済み。次の冒険はまた明日。';
+ }else{
+  $('questPrompt').textContent='今は挑戦できる手動習慣がありません。休息の日にしましょう。';
+ }
+ $('questActiveName').textContent=model.habitName||'今日の冒険';
+ setQuestClock(model);
+ if(phase!=='completed')questImpactCopy='';
+ $('questImpact').textContent=phase==='completed'?
+  (questImpactCopy||'クエスト達成！ 習慣の記録はいつもどおり保存されています。'):'';
+ const monday=weekStart(parseDay(today)),start=dayKey(monday);
+ const boss=window.HabitQuestWeeklyBoss.describe(start,weeklyFor(monday),state.rewardedWeeks.includes(start));
+ if(boss){
+  $('questBossName').textContent='今週のボス · '+boss.name;
+  $('questBossHp').textContent=boss.state==='no-mission'?'ミッション対象なし':
+   boss.isDefeated?'討伐済み':'残りHP '+boss.hp+' / '+boss.totalHp;
+  $('questBossFill').style.width=boss.percent+'%';
+  $('questBossNote').textContent=boss.state==='no-mission'?'週間ミッションを設定するとボスが登場します。':
+   '週間ミッション対象のチェックでHPが減少。対象外でも冒険の足跡は進みます。';
+ }
+}
+function tickQuestClock(){
+ if($('questPanel').dataset.phase!=='active'||document.hidden)return;
+ const model=questModel(isoToday());
+ if(model.phase!=='active'){renderQuestLoop(isoToday(),gameProgress().daily);return}
+ setQuestClock(model);
+ if(model.expired)$('questPrompt').textContent='目安の時間になりました。実行できたら達成を記録しよう。続けても大丈夫です。';
+}
+function flashQuestImpact(damage){
+ questImpactCopy=damage>0?
+  '相棒の攻撃！週間ボスに'+damage+'ダメージ。今日の一歩が戦いにつながりました！':
+  'クエスト達成！相棒が喜んでいます。探索の足跡も確認してみよう。';
+ $('questImpact').textContent=questImpactCopy;
+ const panel=$('questPanel');panel.classList.remove('g7-quest-strike');void panel.offsetWidth;
+ panel.classList.add('g7-quest-strike');
+}
+function initQuestLoop(){
+ $('questHabitChoice').addEventListener('change',e=>{questSelectedId=e.target.value});
+ $('questStart').onclick=()=>{
+  const id=$('questHabitChoice').value;
+  if(questLiveModel?.phase!=='choose'||!questLiveModel.choices.some(h=>h.id===id))return;
+  const minutes=Number($('questMinutes').value);
+  if(!window.HabitQuestDailyAdventure.QUEST_MINUTES.includes(minutes))return;
+  writeQuestSession({day:isoToday(),habitId:id,startedAt:Date.now(),minutes});
+  questImpactCopy='';
+  renderQuestLoop(isoToday(),gameProgress().daily);
+ };
+ const reset=()=>{writeQuestSession(null);questSelectedId=null;questImpactCopy='';renderQuestLoop(isoToday(),gameProgress().daily)};
+ $('questCancel').onclick=reset;
+ $('questNext').onclick=reset;
+ $('questFinish').onclick=()=>{
+  const current=questModel(isoToday());
+  if(current.phase!=='active'||!current.session)return;
+  offset=0;render();
+  const button=[...document.querySelectorAll('#tracker [data-day][data-habit]')].find(node=>
+   node.dataset.day===isoToday()&&node.dataset.habit===current.session.habitId);
+  if(!button||button.disabled||button.getAttribute('aria-pressed')==='true'){
+   toast('この習慣はすでに記録済み、または操作できません。');return;
+  }
+  // Reuse the one canonical check handler, including XP, weekly bonus,
+  // sync conflict protection and avatar/world/weekly boss reactions.
+  button.click();
+ };
+ setInterval(tickQuestClock,1000);
+}
+
 function renderWorldExploration(daily){
  const world=window.HabitQuestWorld.describe(daily);
  $('worldPeekIcon').textContent=world.current.icon;
@@ -1235,7 +1378,10 @@ $('tracker').addEventListener('click',event=>{
  const beforeBoss=window.HabitQuestWeeklyBoss.describe(shownWeekKey,weeklyFor(shownWeek),state.rewardedWeeks.includes(shownWeekKey));
  const manualCheck=date===isoToday()&&state.habits.some(h=>h.id===hid&&!isOuraAutoHabit(h));
  const priorGame=manualCheck?gameProgress():null;
- state.checks[date]??={};const was=!!state.checks[date][hid];if(was)delete state.checks[date][hid];else state.checks[date][hid]=true;
+ state.checks[date]??={};const was=!!state.checks[date][hid];
+ const activeQuest=readQuestSession();
+ const questTriggered=!was&&manualCheck&&activeQuest?.day===date&&activeQuest?.habitId===hid;
+ if(was)delete state.checks[date][hid];else state.checks[date][hid]=true;
  if(hid==='wake'||hid.startsWith('oura_')){
    const marker=date+'|'+hid;
    state.ouraAutoKeys=(state.ouraAutoKeys||[]).filter(k=>k!==marker);
@@ -1254,6 +1400,10 @@ $('tracker').addEventListener('click',event=>{
  if(!was&&beforeBoss&&date>=shownWeekKey&&date<=dayKey(addDay(shownWeek,6))){
   const afterBoss=window.HabitQuestWeeklyBoss.describe(shownWeekKey,weeklyFor(shownWeek),state.rewardedWeeks.includes(shownWeekKey));
   if(afterBoss&&afterBoss.damage>beforeBoss.damage)animateWeeklyBossHit(afterBoss.damage-beforeBoss.damage);
+ }
+ if(questTriggered){
+  const updatedBoss=window.HabitQuestWeeklyBoss.describe(shownWeekKey,weeklyFor(shownWeek),state.rewardedWeeks.includes(shownWeekKey));
+  flashQuestImpact(Math.max(0,(updatedBoss?.damage||0)-(beforeBoss?.damage||0)));
  }
  const now=stats();if(!was){particles(b);if(now.level>prev.level)toast(`🎉 LEVEL UP! Lv.${now.level}`,true);else if(now.completedWeeks>prev.completedWeeks)toast('🏆 週間宝箱を開放！ +100 XP',true);else if(date>=xpStartDate()&&validXpStartDate(state.xpStartDate))toast('✨ +20 XP  習慣クリア！',true);else toast('過去の実績を記録しました（XP対象外）',true)}else toast('チェックを取り消しました')});
 function openModal(id){editing=id||null;const h=state.habits.find(x=>x.id===id);$('habitGroup').value=h?(window.HabitQuestGroups.groupFor(h)):'investment';$('habitGroup').disabled=!!h&&['study','read','journal','wake','oura_strengthtraining','oura_cycling','oura_walking','oura_running'].includes(h.id);$('modalTitle').textContent=h?'習慣を編集':'新しい習慣';$('habitName').value=h?.name||'';$('habitIcon').value=normalizedHabitIcon(h?.icon||'sunrise');$('habitIconPreview').innerHTML=habitIconSvg($('habitIcon').value);$('habitTarget').value=h?String(h.target):'5';$('habitWeeklyMission').checked=h?window.HabitQuestLifecycle.configOn(h,isoToday()).mission:true;$('deleteHabit').hidden=!h;$('saveHabit').textContent=h?'保存する':'追加する';$('modalBackdrop').classList.add('show');setTimeout(()=>$('habitName').focus(),70)}

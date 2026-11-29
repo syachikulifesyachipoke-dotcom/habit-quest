@@ -1,4 +1,4 @@
-const CACHE="habit-quest-offline-v19-cache-isolation";
+const CACHE="habit-quest-offline-v20-daily-quest";
 const ASSETS=["./","./index.html","./cloud-config.js","./goal-metrics.js","./habit-lifecycle.js","./sync-guard.js","./sync-merge.js","./daily-adventure.js","./adventure-world.js","./cloud-onboarding.js","./game-shell.js","./game-shell.css","./coin-shop.js","./coin-shop.css","./resource-hud.css","./habit-groups.js","./weekly-boss.js","./oura-steps.js","./reminder-calendar.js","./g6-gameplay.css","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./privacy.html","./terms.html"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('habit-quest-offline-')&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
