@@ -39,7 +39,17 @@ const injection=`<script>
  const check=document.querySelector('#tracker [data-habit="read"][data-day="'+today+'"]');
  verify(check&&!check.disabled,'manual checkbox missing');
  const initialArea=document.getElementById('worldPeekName').textContent;
- check.click();
+ verify(document.getElementById('questPanel').dataset.phase==='choose','quest is not offered before a habit check');
+ const startQuest=document.getElementById('questStart');
+ startQuest.click();
+ verify(document.getElementById('questPanel').dataset.phase==='active','quest did not start');
+ verify(getXP()===previousXP,'starting a quest incorrectly grants XP');
+ verify(!JSON.parse(localStorage.getItem('habit-quest-v1')).checks[today]?.read,'starting a quest incorrectly checks a habit');
+ const session=JSON.parse(localStorage.getItem('habit-quest-v1-g7-quest-guest'));
+ verify(session?.habitId==='read'&&session?.day===today,'quest intention not stored for today');
+ document.getElementById('questFinish').click();
+ verify(document.getElementById('questPanel').dataset.phase==='completed','quest did not reflect checked habit');
+ verify(document.getElementById('questImpact').textContent.includes('クエスト達成'),'cosmetic victory feedback missing');
  verify(getXP()===previousXP+20,'game feature altered established XP gain: '+previousXP+' -> '+getXP());
  verify(JSON.stringify(JSON.parse(localStorage.getItem('habit-quest-v1')).rewardedWeeks)===JSON.stringify(before.rewardedWeeks),'journey unexpectedly awarded weekly bonus');
  verify(JSON.parse(localStorage.getItem('habit-quest-v1')).checks[today].read===true,'check lost in localStorage');
