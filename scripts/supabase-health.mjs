@@ -41,8 +41,9 @@ async function main(){
  await probe('Supabase Auth health',url+'/auth/v1/health',{apikey:key,Accept:'application/json'});
  const headers={apikey:key,Accept:'application/json'};
  if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
- // Zero-row query to an existing RLS-protected table: proves that the
- // Data API and its DB connection work without reading user information.
- await probe('Supabase Data API (zero rows)',url+'/rest/v1/oura_daily_metrics?select=day&limit=0',headers);
+ // PostgREST's root returns an OpenAPI document without reading private rows.
+ // The anon role has no SELECT on user tables; a zero-row query would get 403.
+ headers.Accept='application/openapi+json';
+ await probe('Supabase Data API (schema only)',url+'/rest/v1/',headers);
 }
 main().catch(error=>{console.error(error.message);process.exitCode=1});
