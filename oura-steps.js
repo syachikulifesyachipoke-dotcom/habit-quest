@@ -31,6 +31,17 @@
    .sort().reverse().map(day=>({day,steps:stepsForDay(data,day),
     status:status(stepsForDay(data,day)),qualified:qualified(stepsForDay(data,day))}));
  }
+ function pendingWalkingDays(data,checks,suppressed,today){
+  if(!validDay(today))return [];
+  const start=new Date(today+'T12:00:00Z');
+  start.setUTCDate(start.getUTCDate()-29);
+  const since=start.toISOString().slice(0,10);
+  const excluded=new Set(Array.isArray(suppressed)?suppressed:[]);
+  return Object.keys(data||{}).filter(day=>validDay(day)&&day>=since&&day<=today&&
+   walkingEligible(day)&&qualified(stepsForDay(data,day))&&
+   checks?.[day]?.[WALKING_ID]!==true&&
+   !excluded.has(day+'|'+WALKING_ID)).sort();
+ }
  function qualifiedRecords(rows,today){
   return (Array.isArray(rows)?rows:[]).filter(r=>
    walkingEligible(r?.day)&&(!today||r.day<=today)&&qualified(r.steps))
@@ -38,6 +49,6 @@
  }
  root.HabitQuestOuraSteps=Object.freeze({
   WALKING_ID,MIN_STEPS,RULE_START,numberOfSteps,qualified,status,
-  walkingEligible,stepsForDay,allHistory,qualifiedRecords,syncWindowDays
+  walkingEligible,stepsForDay,allHistory,qualifiedRecords,syncWindowDays,pendingWalkingDays
  });
 })(typeof window==='undefined'?globalThis:window);
