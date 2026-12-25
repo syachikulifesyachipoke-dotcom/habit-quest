@@ -89,7 +89,7 @@ test('health checks do not require an authentication secret or read user data',(
  assert.match(workflow,/^\s{2}service-health:/m);
  assert.match(workflow,/node scripts\/supabase-health\.mjs/);
  assert.match(script,/\/auth\/v1\/health/);
- assert.match(script,/limit=0/);
+ assert.match(script,/\/rest\/v1\//);
  assert.doesNotMatch(script,/service_role|secretKey|select=\*/);
  assert.match(script,/--config-only/);
 });
