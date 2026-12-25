@@ -1,0 +1,48 @@
+/* Public-service health probe for Habit Quest.
+ * No privileged tokens, personal records, writes or new dependencies.
+ * A successful check proves service endpoints are accessible, not that an
+ * end user can sign in or that their private data is synchronized.
+ */
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+function publicConfig(){
+ const sandbox={window:{}};
+ vm.runInNewContext(fs.readFileSync(new URL('../cloud-config.js',import.meta.url),'utf8'),sandbox,{timeout:1000});
+ const config=sandbox.window.HABIT_QUEST_CLOUD;
+ if(typeof config?.url!=='string'||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.url))throw Error('Invalid public Supabase project URL');
+ // The key is already publishable in the client, never print it in logs.
+ if(typeof config.anonKey!=='string'||config.anonKey.length<20)throw Error('Missing publishable Supabase key');
+ return {url:config.url.replace(/\/$/,''),key:config.anonKey};
+}
+async function probe(label,url,headers){
+ let error;
+ for(let i=1;i<=3;i++){
+  try{
+   const res=await fetch(url,{method:'GET',headers,signal:AbortSignal.timeout(12000),redirect:'error'});
+   // Discard response bodies; do not expose any private rows or tokens.
+   await res.body?.cancel();
+   if(res.status===200||res.status===204){
+    console.log(label+': OK (HTTP '+res.status+')');
+    return;
+   }
+   error=Error(label+': HTTP '+res.status);
+  }catch(e){error=Error(label+': request unavailable ('+(e?.name==='TimeoutError'?'timeout':'network error')+')')}
+  if(i<3)await new Promise(resolve=>setTimeout(resolve,1500));
+ }
+ throw error;
+}
+async function main(){
+ const {url,key}=publicConfig();
+ if(process.argv.includes('--config-only')){
+  console.log('Public Supabase configuration: valid');
+  return;
+ }
+ await probe('Supabase Auth health',url+'/auth/v1/health',{apikey:key,Accept:'application/json'});
+ const headers={apikey:key,Accept:'application/json'};
+ if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
+ // Zero-row query to an existing RLS-protected table: proves that the
+ // Data API and its DB connection work without reading user information.
+ await probe('Supabase Data API (zero rows)',url+'/rest/v1/oura_daily_metrics?select=day&limit=0',headers);
+}
+main().catch(error=>{console.error(error.message);process.exitCode=1});
