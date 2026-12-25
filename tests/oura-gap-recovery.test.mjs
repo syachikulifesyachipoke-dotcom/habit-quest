@@ -93,3 +93,20 @@ test('health checks do not require an authentication secret or read user data',(
  assert.doesNotMatch(script,/service_role|secretKey|select=\*/);
  assert.match(script,/--config-only/);
 });
+
+
+test('unreflected day detector respects step threshold, cancellations and 30-day window',()=>{
+ const data={'2026-12-21':{steps:11368},'2026-12-23':{steps:11604},
+  '2026-12-24':{steps:7798},'2026-11-01':{steps:13000}};
+ const checks={'2026-12-21':{oura_walking:true}};
+ assert.deepEqual(Array.from(w.HabitQuestOuraSteps.pendingWalkingDays(data,checks,[],'2026-12-25')),['2026-12-23']);
+ assert.equal(w.HabitQuestOuraSteps.pendingWalkingDays(data,checks,['2026-12-23|oura_walking'],'2026-12-25').length,0);
+ assert.equal(w.HabitQuestOuraSteps.pendingWalkingDays(data,checks,[],'not a date').length,0);
+});
+
+test('home walking history differentiates step achievement from saved checks',()=>{
+ assert.match(source,/id="stepsSyncNotice"/);
+ assert.match(source,/pendingWalkingDays\(state\.ouraData,state\.checks,state\.ouraSuppressedKeys,day\)/);
+ assert.match(source,/歩数達成・未反映/);
+ assert.match(source,/クラウド同期が保留中/);
+});
