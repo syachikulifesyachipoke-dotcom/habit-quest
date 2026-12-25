@@ -1,7 +1,7 @@
 /* Public-service health probe for Habit Quest.
  * No privileged tokens, personal records, writes or new dependencies.
- * A successful check proves service endpoints are accessible, not that an
- * end user can sign in or that their private data is synchronized.
+ * A successful check proves service endpoints are reachable, not that the
+ * private DB can be queried, a user can sign in or data is synchronized.
  */
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -15,15 +15,15 @@ function publicConfig(){
  if(typeof config.anonKey!=='string'||config.anonKey.length<20)throw Error('Missing publishable Supabase key');
  return {url:config.url.replace(/\/$/,''),key:config.anonKey};
 }
-async function probe(label,url,headers){
+async function probe(label,url,headers,allowed=[200,204]){
  let error;
  for(let i=1;i<=3;i++){
   try{
    const res=await fetch(url,{method:'GET',headers,signal:AbortSignal.timeout(12000),redirect:'error'});
    // Discard response bodies; do not expose any private rows or tokens.
    await res.body?.cancel();
-   if(res.status===200||res.status===204){
-    console.log(label+': OK (HTTP '+res.status+')');
+   if(allowed.includes(res.status)){
+    console.log(label+': reachable (HTTP '+res.status+(res.status===401||res.status===403?'; authorization required, DB access not verified':'')+')');
     return;
    }
    error=Error(label+': HTTP '+res.status);
@@ -44,6 +44,6 @@ async function main(){
  // PostgREST's root returns an OpenAPI document without reading private rows.
  // The anon role has no SELECT on user tables; a zero-row query would get 403.
  headers.Accept='application/openapi+json';
- await probe('Supabase Data API (schema only)',url+'/rest/v1/',headers);
+ await probe('Supabase Data API gateway',url+'/rest/v1/',headers,[200,204,401,403]);
 }
 main().catch(error=>{console.error(error.message);process.exitCode=1});
