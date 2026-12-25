@@ -361,11 +361,12 @@
  </div>
  <div class="steps-progress"><div id="homeStepsProgress"></div></div>
  <div class="steps-foot"><small>スマホのリアルタイム歩数ではありません。<span id="homeStepsLastSync">Ouraの前回取得データ</span></small><div class="steps-actions"><button type="button" id="homeStepsSync">Oura更新</button><button type="button" id="homeStepsOpen">履歴を見る</button></div></div>
+ <p id="stepsSyncNotice" class="oura-sync-warning" role="status" hidden></p>
  <div id="stepsHistory" class="steps-history" hidden>
   <div class="steps-history-nav"><button type="button" id="stepsOlder" aria-label="前の月">‹ 前月</button><h4 id="stepsHistoryMonth">月別歩数</h4><button type="button" id="stepsNewer" aria-label="次の月">翌月 ›</button></div>
   <div id="stepsHistorySummary" class="small-note"></div>
   <div id="stepsHistoryList" class="steps-list" aria-label="各日付の歩数・8,001歩以上の判定"></div>
-  <p class="small-note">歩数が取得できていない日は「未取得」。過去の歩数判定は閲覧用で、既存のチェックとXPを遡って変更しません。</p>
+  <p class="small-note">歩数が取得できていない日は「未取得」。2026/11/23以降の歩数達成は、クラウド同期が正常な場合に自動チェックへ反映します。既存チェックの取り消しは行いません。</p>
  </div>
 </section>
   <section class="panel quest-panel"><h3 class="hq-section-heading"><span data-hq-icon="trophy"></span>今週のミッション</h3><p class="subheading">週間ミッションONの習慣の目標合計（Ouraも設定可能）</p><div class="quest-row" style="margin-top:20px"><div class="ring" id="ring"><div class="ring-core"><strong id="weekRate">0%</strong><span>達成率</span></div></div><div><div class="quest-title" id="weekCount">0 / 0 回</div><div class="quest-explain">「週◯回」を合計した数字です。習慣の項目数ではありません。</div></div></div><div class="chest" id="chest"><div class="chest-emoji" id="chestEmoji">🎁</div><div><strong id="chestTitle">ウィークリー宝箱</strong><small id="chestText">全目標達成で +100 XP</small></div></div><div class="boss-preview"><div><strong>週間ボスバトル</strong><small id="bossHomeSummary">週間ミッションの達成が攻撃になります</small></div><button type="button" id="bossHomeOpen">バトルへ</button></div>
@@ -781,6 +782,15 @@ function renderStepsPanel(){
  $('homeStepsStatus').dataset.state=status;
  $('homeStepsStatus').textContent=status==='achieved'?'達成':status==='under'?'目標まであと'+(steps.MIN_STEPS-count).toLocaleString('ja-JP')+'歩':'未取得';
  $('homeStepsProgress').style.width=count===null?'0%':Math.min(100,Math.round(100*count/steps.MIN_STEPS))+'%';
+ const pending=steps.pendingWalkingDays(state.ouraData,state.checks,state.ouraSuppressedKeys,day);
+ const notice=$('stepsSyncNotice');
+ notice.hidden=!pending.length;
+ if(pending.length){
+  const guidance=!cloud.user?'ログイン状態を確認してください。':
+   !cloud.ready||cloud.blocked?'クラウド同期が保留中です。オプションでバックアップと同期状態を確認してください。':
+   'Oura更新で再判定してください。';
+  notice.textContent='8,001歩以上なのに自動チェック未反映：直近30日で'+pending.length+'日。'+guidance;
+ }
  if(!$('stepsHistory').hidden)renderStepsHistory();
 }
 function monthFromOffset(n){
@@ -796,14 +806,19 @@ function renderStepsHistory(){
  for(let i=1;i<=days;i++){
   const key=prefix+'-'+String(i).padStart(2,'0');if(key>isoToday())break;
   const num=steps.stepsForDay(state.ouraData,key),status=steps.status(num);
-  list.push({day:key,steps:num,status});
+  const suppressed=(state.ouraSuppressedKeys||[]).includes(key+'|'+steps.WALKING_ID);
+  const unreflected=status==='achieved'&&steps.walkingEligible(key)&&
+   state.checks[key]?.[steps.WALKING_ID]!==true&&!suppressed;
+  list.push({day:key,steps:num,status,unreflected,suppressed});
  }
  const observed=list.filter(x=>x.steps!==null).length,achieved=list.filter(x=>x.status==='achieved').length;
- $('stepsHistorySummary').textContent=observed+'日分のOura記録中 '+achieved+'日が8,001歩以上';
+ $('stepsHistorySummary').textContent=observed+'日分のOura記録中 '+achieved+'日が8,001歩以上'+
+  (list.some(x=>x.unreflected)?' · 自動チェック未反映 '+list.filter(x=>x.unreflected).length+'日':'');
  $('stepsHistoryList').innerHTML=list.length?list.map(x=>
   '<div class="step-day" data-state="'+x.status+'"><time datetime="'+x.day+'">'+x.day.slice(5).replace('-','/')+'</time><strong>'+
   (x.steps===null?'未取得':x.steps.toLocaleString('ja-JP')+'歩')+'</strong><span>'+
-  (x.status==='achieved'?'達成':x.status==='under'?'未達成':'—')+'</span></div>'
+  (x.unreflected?'歩数達成・未反映':x.suppressed&&x.status==='achieved'?'歩数達成・取消済':
+   x.status==='achieved'?'達成':x.status==='under'?'未達成':'—')+'</span></div>'
  ).join(''):'<div class="step-history-empty">この月のデータはありません。</div>';
  const history=steps.allHistory(state.ouraData,isoToday());
  const first=history.at(-1)?.day?.slice(0,7)||isoToday().slice(0,7);
@@ -1627,7 +1642,7 @@ function reconcileOuraHabits(daily,workouts){
 }
 async function renderOuraCandidates(daily){
  const area=$('ouraCandidates');if(!area||!cloud.user)return;
- let workouts=[];
+ let workouts=[],workoutWarning='';
  try{
    const {data,error}=await cloud.client.from('oura_workouts')
      .select('start_time,end_time,activity')
@@ -1635,17 +1650,22 @@ async function renderOuraCandidates(daily){
    if(error)throw error;
    workouts=data||[];
  }catch(e){
-   area.textContent='Ouraの運動履歴を取得できませんでした：'+String(e.message||e);
-   return;
+   // Daily steps and workouts are independent Oura endpoints.
+   workoutWarning='運動履歴の取得に失敗しましたが、歩数の判定は継続しました。';
  }
  const {added,records}=reconcileOuraHabits(daily,workouts);
+ if(!cloud.ready||cloud.blocked){
+   // Never bypass sync-conflict protection to award steps retroactively.
+   area.textContent='Oura歩数は取得できましたが、習慣記録のクラウド同期が未完了のため自動チェックを保留中です。オプションで状態を確認し、JSONバックアップ後に同期競合を解決してください。'+workoutWarning;
+   return;
+ }
  const byType=new Map();
  for(const r of records){const k=r.id;byType.set(k,(byType.get(k)||0)+1)}
  const activityNames={wake:'5〜6時台に起床',...Object.fromEntries(Object.values(OURA_ACTIVITY_HABITS).map(h=>[h.id,h.name]))};
  const rows=[...byType].sort((a,b)=>b[1]-a[1]).map(([id,count])=>
    '<div class="oura-type-stat"><span>'+habitIconSvg(state.habits.find(h=>h.id===id)?.icon||'sparkles')+
    esc(activityNames[id]||id)+'</span><strong>'+count+'日</strong></div>').join('');
- area.innerHTML='<div class="small-note">Oura実測記録から'+records.length+'件の習慣達成候補を検出。ゲームへ自動反映：今回'+added+'件。日付は日本時間です。</div><div class="oura-type-grid">'+rows+'</div>';
+ area.innerHTML='<div class="small-note">Oura実測記録から'+records.length+'件の習慣達成候補を検出。ゲームへ自動反映：今回'+added+'件。日付は日本時間です。'+workoutWarning+'</div><div class="oura-type-grid">'+rows+'</div>';
  updateOuraAutoStatus();
 }
 async function checkOuraConnection(preserveStatus=false){
@@ -1702,7 +1722,7 @@ async function syncOura(notify,history=false){
  let total=0,completedDays=0,currentStart='';
  try{
    const today=parseDay(isoToday());
-   const days=history?184:7,first=addDay(today,-days+1);
+   const days=window.HabitQuestOuraSteps.syncWindowDays(history),first=addDay(today,-days+1);
    let start=atMidday(first);
    while(start<=today){
      const stop=addDay(start,Math.min(29,Math.round((today-start)/86400000)));

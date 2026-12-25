@@ -26,6 +26,20 @@ jobs:
         run: node scripts/deployment-audit.mjs --local
       - name: Check app syntax and contracts
         run: node --test --test-concurrency=1 tests/*.test.mjs
+      - name: Validate public Supabase health probe config
+        run: node scripts/supabase-health.mjs --config-only
+  service-health:
+    # Independently verify Auth and the DB-backed REST API; passing JS tests
+    # and Pages asset checks alone do not prove a usable backend.
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe Supabase Auth and Data API gateway reachability
+        run: node scripts/supabase-health.mjs
   published-site:
     # Only test the deployed main branch on a schedule or manual main run;
     # a PR is not yet deployed and must not be compared with production.

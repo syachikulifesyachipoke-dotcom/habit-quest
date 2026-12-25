@@ -131,3 +131,7 @@
 @keyframes g7-quest-hit{0%{box-shadow:0 0 0 0 rgba(94,234,212,.65)}45%{box-shadow:0 0 0 9px rgba(94,234,212,.18)}100%{box-shadow:0 0 0 0 rgba(94,234,212,0)}}
 @media(max-width:410px){.g7-quest-panel{padding:12px}.g7-quest-top strong{font-size:14px}.g7-quest-pick{grid-template-columns:minmax(0,1fr) 97px}}
 @media(prefers-reduced-motion:reduce){.g7-quest-panel.g7-quest-strike{animation:none}.g7-quest-meter>i,.g7-boss-meter>i{transition:none}}
+
+/* Distinguish step-count achievement from a cloud-saved habit check. */
+.oura-sync-warning{margin:12px 0 2px;padding:10px 12px;border:1px solid rgba(250,190,105,.55);border-radius:10px;background:rgba(165,94,32,.16);color:#ffe2b4;font-size:12px;line-height:1.6}
+.oura-sync-warning[hidden]{display:none!important}

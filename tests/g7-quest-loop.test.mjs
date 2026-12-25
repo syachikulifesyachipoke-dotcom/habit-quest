@@ -124,5 +124,5 @@ test('UI starts from intention and uses the existing check button, not extra rew
  assert.match(html,/renderQuestLoop\(today,renderDailyAdventure\(today\)\)/);
  assert.ok(html.indexOf('id="questPanel"')<html.indexOf('id="groupStreaks"'),'the quest action should precede passive streak stats on mobile');
  assert.match(css,/prefers-reduced-motion:reduce/);
- assert.match(sw,/habit-quest-offline-v20/);
+ assert.match(sw,/const CACHE="habit-quest-offline-v\d+-[a-z0-9-]+"/,'cache name must stay versioned');
 });
