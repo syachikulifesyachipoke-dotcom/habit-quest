@@ -6,6 +6,9 @@
  'use strict';
  const WALKING_ID='oura_walking',MIN_STEPS=8001;
  const RULE_START='2026-11-23';
+ // Cover gaps after an outage. The Edge Function already accepts 30-day windows.
+ const NORMAL_SYNC_DAYS=30,HISTORY_SYNC_DAYS=184;
+ const syncWindowDays=history=>history===true?HISTORY_SYNC_DAYS:NORMAL_SYNC_DAYS;
  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
   !Number.isNaN(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
  function numberOfSteps(value){
@@ -35,6 +38,6 @@
  }
  root.HabitQuestOuraSteps=Object.freeze({
   WALKING_ID,MIN_STEPS,RULE_START,numberOfSteps,qualified,status,
-  walkingEligible,stepsForDay,allHistory,qualifiedRecords
+  walkingEligible,stepsForDay,allHistory,qualifiedRecords,syncWindowDays
  });
 })(typeof window==='undefined'?globalThis:window);
