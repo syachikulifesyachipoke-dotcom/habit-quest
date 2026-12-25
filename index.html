@@ -1627,7 +1627,7 @@ function reconcileOuraHabits(daily,workouts){
 }
 async function renderOuraCandidates(daily){
  const area=$('ouraCandidates');if(!area||!cloud.user)return;
- let workouts=[];
+ let workouts=[],workoutWarning='';
  try{
    const {data,error}=await cloud.client.from('oura_workouts')
      .select('start_time,end_time,activity')
@@ -1635,17 +1635,22 @@ async function renderOuraCandidates(daily){
    if(error)throw error;
    workouts=data||[];
  }catch(e){
-   area.textContent='Ouraの運動履歴を取得できませんでした：'+String(e.message||e);
-   return;
+   // Daily steps and workouts are independent Oura endpoints.
+   workoutWarning='運動履歴の取得に失敗しましたが、歩数の判定は継続しました。';
  }
  const {added,records}=reconcileOuraHabits(daily,workouts);
+ if(!cloud.ready||cloud.blocked){
+   // Never bypass sync-conflict protection to award steps retroactively.
+   area.textContent='Oura歩数は取得できましたが、習慣記録のクラウド同期が未完了のため自動チェックを保留中です。オプションで状態を確認し、JSONバックアップ後に同期競合を解決してください。'+workoutWarning;
+   return;
+ }
  const byType=new Map();
  for(const r of records){const k=r.id;byType.set(k,(byType.get(k)||0)+1)}
  const activityNames={wake:'5〜6時台に起床',...Object.fromEntries(Object.values(OURA_ACTIVITY_HABITS).map(h=>[h.id,h.name]))};
  const rows=[...byType].sort((a,b)=>b[1]-a[1]).map(([id,count])=>
    '<div class="oura-type-stat"><span>'+habitIconSvg(state.habits.find(h=>h.id===id)?.icon||'sparkles')+
    esc(activityNames[id]||id)+'</span><strong>'+count+'日</strong></div>').join('');
- area.innerHTML='<div class="small-note">Oura実測記録から'+records.length+'件の習慣達成候補を検出。ゲームへ自動反映：今回'+added+'件。日付は日本時間です。</div><div class="oura-type-grid">'+rows+'</div>';
+ area.innerHTML='<div class="small-note">Oura実測記録から'+records.length+'件の習慣達成候補を検出。ゲームへ自動反映：今回'+added+'件。日付は日本時間です。'+workoutWarning+'</div><div class="oura-type-grid">'+rows+'</div>';
  updateOuraAutoStatus();
 }
 async function checkOuraConnection(preserveStatus=false){
@@ -1702,7 +1707,7 @@ async function syncOura(notify,history=false){
  let total=0,completedDays=0,currentStart='';
  try{
    const today=parseDay(isoToday());
-   const days=history?184:7,first=addDay(today,-days+1);
+   const days=window.HabitQuestOuraSteps.syncWindowDays(history),first=addDay(today,-days+1);
    let start=atMidday(first);
    while(start<=today){
      const stop=addDay(start,Math.min(29,Math.round((today-start)/86400000)));
