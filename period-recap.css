@@ -1,0 +1,33 @@
+/* The report opens inline on home, never covering the tracker or other dialogs. */
+.recap-panel{margin-bottom:14px;border:1px solid #474364;border-radius:16px;background:linear-gradient(145deg,#24223e,#171c30);padding:12px 16px;color:var(--text)}
+.recap-panel [hidden],.recap-panel[hidden]{display:none!important}
+.recap-head,.recap-nav,.recap-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recap-head h2{font-size:15px;margin:0}
+.recap-head p{font-size:11px;margin:3px 0 0;color:var(--muted);line-height:1.5}
+.recap-panel button{font:inherit;font-size:12px;font-weight:800;color:#e9e5ff;background:#302b4b;border:1px solid #5b507c;border-radius:9px;padding:8px 12px;min-height:36px}
+.recap-panel button:disabled{opacity:.35}
+.recap-panel button[aria-pressed="true"],.recap-panel .recap-confirm{background:#7656c7;color:#fff;border-color:#9879ec}
+.recap-tabs{display:flex;gap:7px;margin:14px 0 12px}
+.recap-tabs button{flex:1}
+.recap-nav{margin-bottom:12px}
+.recap-nav strong{text-align:center;font-size:12px}
+.recap-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recap-metric{border:1px solid #414560;background:#171b2e;border-radius:12px;padding:12px 9px}
+.recap-metric span{display:block;font-size:11px;color:#bcc2de;line-height:1.4}
+.recap-metric strong{display:block;font-size:21px;font-variant-numeric:tabular-nums;margin-top:6px;color:#e4dbff;overflow-wrap:anywhere}
+.recap-section-title{font-size:13px;margin:17px 0 8px}
+.recap-group{display:grid;grid-template-columns:minmax(70px,1fr) minmax(40px,2fr) auto;align-items:center;gap:8px;margin:9px 0;font-size:12px}
+.recap-group strong{font-variant-numeric:tabular-nums}
+.recap-bar{height:7px;border-radius:10px;background:#383b52;overflow:hidden}
+.recap-bar i{display:block;height:100%;border-radius:10px;background:#a78bfa}
+.recap-group[data-group="wellbeing"] i{background:#f9ca83}
+.recap-group[data-group="exercise"] i{background:#5eead4}
+.recap-list{display:grid;gap:1px;background:#35394f;border:1px solid #35394f;border-radius:10px;overflow:hidden}
+.recap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;background:#1a2033;font-size:12px}
+.recap-row>:first-child{min-width:0;overflow-wrap:anywhere}
+.recap-row>:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.recap-row small{display:block;color:#b9c1db;font-size:10px}
+.recap-boss{border:1px solid #544b76;background:#28243d;border-radius:10px;padding:10px 12px;margin:12px 0;color:#e7deff;font-size:12px;line-height:1.6}
+.recap-note{font-size:11px;line-height:1.6;color:#aeb7d5;margin:12px 0}
+.recap-footer{justify-content:flex-end;margin-top:12px}
+@media(max-width:480px){.recap-panel{padding:12px}.recap-panel button{padding:7px 9px}.recap-metric{padding:9px 7px}.recap-metric strong{font-size:18px}.recap-metric span{font-size:10px}.recap-nav strong{font-size:11px}.recap-row{gap:7px}}

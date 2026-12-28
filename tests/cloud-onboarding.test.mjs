@@ -42,7 +42,7 @@ function fixture({raw=null,owner=null,baseline=null,local=null,remoteData=remote
   cloudSnapshot:x=>clone(x),stableStringify:x=>JSON.stringify(x),
   rememberCloudBase:(x,rev)=>{cloud.baseSnapshot=clone(x);cloud.baseRevision=rev},
   choiceVisible:(visible)=>shown.push(visible),cloudMessage:m=>messages.push(m),
-  render:()=>renders.push(clone(env.state)),scheduleCloudSave:()=>{},
+  renderPeriodRecap:()=>{},render:()=>renders.push(clone(env.state)),scheduleCloudSave:()=>{},
   checkOuraConnection:()=>{},markFirstLoginDate:()=>{},setTimeout:()=>{},
   gameWalletAction:async()=>null
  };

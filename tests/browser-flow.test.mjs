@@ -224,6 +224,8 @@ test('headless Chrome: lifecycle and JSON backup/import preserve checks and XP',
    ['/oura-steps.js',fs.readFileSync(path.join(root,'oura-steps.js'),'utf8')],
    ['/reminder-calendar.js',fs.readFileSync(path.join(root,'reminder-calendar.js'),'utf8')],
    ['/g6-gameplay.css',fs.readFileSync(path.join(root,'g6-gameplay.css'),'utf8')],
+   ['/period-recap.js',fs.readFileSync(path.join(root,'period-recap.js'),'utf8')],
+   ['/period-recap.css',fs.readFileSync(path.join(root,'period-recap.css'),'utf8')],
    ['/game-shell.css',fs.readFileSync(path.join(root,'game-shell.css'),'utf8')],
    ['/cloud-config.js','window.HABIT_QUEST_CLOUD={url:"",anonKey:""};']
  ]);

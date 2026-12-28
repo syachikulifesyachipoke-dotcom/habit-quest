@@ -273,6 +273,7 @@
 <link rel="stylesheet" href="./coin-shop.css">
 <link rel="stylesheet" href="./resource-hud.css">
 <link rel="stylesheet" href="./g6-gameplay.css">
+<link rel="stylesheet" href="./period-recap.css">
 </head>
 <body>
 <div class="wrap">
@@ -313,6 +314,15 @@
 <div class="sync-banner" id="appUpdateBanner" role="status" hidden><span>🆕 ゲームの新しいバージョンが利用できます。記録は保持したまま更新できます。</span><button type="button" id="appUpdateApply">更新する</button></div>
 <div class="sync-banner" id="syncBanner" role="status" hidden><span id="syncBannerText">クラウドの同期を確認してください。</span><button type="button" id="syncBannerOpen">同期を確認</button></div>
 <main id="screen-home" class="game-screen is-active" aria-label="ホーム画面">
+<section class="recap-panel" id="periodRecap" aria-labelledby="recapTitle" hidden>
+ <div class="recap-head"><div><h2 id="recapTitle">冒険の振り返り</h2><p id="recapNotice" role="status">週次・月次レポート</p></div><button type="button" id="recapToggle" aria-expanded="false" aria-controls="recapBody">レポートを見る</button></div>
+ <div id="recapBody" hidden>
+  <div class="recap-tabs"><button type="button" id="recapWeek" aria-pressed="true">週間</button><button type="button" id="recapMonth" aria-pressed="false">月間</button></div>
+  <div class="recap-nav"><button type="button" id="recapOlder" aria-label="前の期間">‹ 前へ</button><strong id="recapRange"></strong><button type="button" id="recapNewer" aria-label="次の期間">次へ ›</button></div>
+  <div id="recapContent"></div>
+  <div class="recap-footer"><button type="button" class="recap-confirm" id="recapDone">確認した</button></div>
+ </div>
+</section>
 <section class="intro">
  <div class="hero"><div class="eyebrow">YOUR DAILY ADVENTURE</div><h2>今日の一歩で、<br><em>未来の自分を進化させる。</em></h2><p class="hero-sub">小さな習慣が経験値になる。1日ずつ積み重ねて、<br>あなただけの相棒を育てていこう。</p><div class="hero-counters"><div class="counter"><strong id="todayDone">0/0</strong><label>今日の達成（進行中の全項目）</label></div><div class="counter"><strong id="totalXp">0</strong><label>開始日以降の XP</label></div></div>
  <section class="g7-quest-panel" id="questPanel" data-phase="choose" aria-label="行動を始めるデイリークエスト">
@@ -546,6 +556,7 @@
 <div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h3 id="modalTitle">習慣を追加</h3><p>週の目標回数を決めて、あなたの冒険を始めましょう。</p><form id="habitForm"><div class="field"><label for="habitName">習慣の名前</label><input id="habitName" maxlength="28" placeholder="例：朝の散歩" required></div><div class="inline-fields"><div class="field"><label for="habitIcon">アイコン</label><div class="habit-icon-select"><span id="habitIconPreview" class="habit-icon preview-icon"></span><select id="habitIcon"><option value="sunrise">日の出</option><option value="dumbbell">筋トレ</option><option value="bike">サイクリング</option><option value="footsteps">ウォーキング</option><option value="run">ランニング</option><option value="book">学習</option><option value="bookopen">読書</option><option value="pen">記録・日記</option><option value="yoga">ヨガ・瞑想</option><option value="waves">水泳</option><option value="music">ダンス</option><option value="droplets">水分補給</option><option value="utensils">食事</option><option value="laptop">制作</option><option value="sparkles">その他</option></select></div></div><div class="field"><label for="habitGroup">グループ</label><select id="habitGroup"><option value="investment">自己投資</option><option value="wellbeing">良習慣</option><option value="exercise">運動</option><option value="other">その他</option></select><span class="small-note">基本の10項目は所定のグループに固定されます。追加習慣は選択できます。</span></div><div class="field"><label for="habitTarget">週の目標回数</label><select id="habitTarget"><option value="1">週1回</option><option value="2">週2回</option><option value="3">週3回</option><option value="4">週4回</option><option value="5">週5回</option><option value="6">週6回</option><option value="7">毎日（週7回）</option></select></div></div><div class="field"><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="habitWeeklyMission" style="width:18px;height:18px;accent-color:#ab8afd">週間ミッションに含める</label><span class="small-note">OFFの場合もチェック・XP・個別分析は利用できます。Oura自動項目は初期状態でOFFです。</span></div><div class="modal-actions"><button type="button" class="btn danger" id="deleteHabit" hidden>休止する</button><div style="margin-left:auto"><button type="button" class="btn ghost" id="cancelModal">キャンセル</button><button type="submit" class="btn primary" id="saveHabit">追加する</button></div></div></form></div></div>
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 <script src="./cloud-config.js"></script>
+<script src="./period-recap.js"></script>
 <script src="./goal-metrics.js"></script>
 <script src="./habit-lifecycle.js"></script>
 <script src="./sync-guard.js"></script>
@@ -863,7 +874,7 @@ for(const spec of orderedGroups){
 $('tracker').classList.toggle('auto-open',mobileAutoExpanded);$('tracker').innerHTML=html;const percentage=w.target?Math.min(100,Math.round(100*w.done/w.target)):0;$('ring').style.background=`conic-gradient(var(--mint) ${percentage}%,#323851 ${percentage}%)`;$('weekRate').textContent=percentage+'%';$('weekCount').textContent=`${w.done} / ${w.target} 回`;const earned=state.rewardedWeeks.includes(dayKey(start));$('chest').classList.toggle('unlocked',earned);$('chestEmoji').innerHTML=habitIconSvg(earned?'trophy':'gift');$('chestTitle').textContent=earned?'週間ミッションクリア！':'ウィークリー宝箱';$('chestText').textContent=earned?'+100 XP を獲得済み':'全目標達成で +100 XP';const keyMilestones=[EVO[stageNo],EVO[stageNo+1],EVO[EVO.length-1]].filter(Boolean);
 $('evoList').innerHTML=[...new Map(keyMilestones.map(e=>[e.lv,e])).values()].map(e=>`<div class="evo-item ${s.level<e.lv?'locked':''} ${e.lv===EVO[stageNo].lv?'current':''}"><div class="evo-emoji">${s.level<e.lv?'◆':e.emoji}</div><div><strong>Lv.${e.lv} ${e.name}</strong><small>${e.desc}</small></div></div>`).join('');
 $('evoAllList').innerHTML=LEVEL_ATLAS.map(item=>`<div class="evo-level ${item.lv<=s.level?'unlocked':'locked'} ${item.major?'milestone':''} ${item.lv===s.level?'current':''}"><span class="evo-level-num">Lv.${item.lv}</span><span class="evo-level-name">${item.major?(item.lv<=s.level?EVO.find(e=>e.lv===item.lv).emoji:'◆')+' '+esc(item.label):esc(item.label)}</span><span class="evo-level-state">${item.lv<=s.level?'達成':'未解放'}</span></div>`).join('');
-renderQuestLoop(today,renderDailyAdventure(today));renderAnalytics();renderArchivedHabits();renderArt();renderOura();updateOuraAutoStatus();renderGamePanels();renderWeeklyBoss();renderStepsPanel();}
+renderQuestLoop(today,renderDailyAdventure(today));renderAnalytics();renderArchivedHabits();renderArt();renderOura();updateOuraAutoStatus();renderGamePanels();renderWeeklyBoss();renderStepsPanel();renderPeriodRecap();}
 
 /* G3: five real screens, a free cosmetics collection and a gentle first-week story. */
 let activeGameScreen='home',selectedEventChapter=null,unlockNextView='events';
@@ -878,6 +889,7 @@ function setGameScreen(screen){
   else button.removeAttribute('aria-current');
  });
  window.scrollTo({top:0,behavior:'auto'});
+ if(screen==='home')renderPeriodRecap();
  if(screen==='shop'&&cloud.user&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh');
 }
 function gameProgress(){
@@ -1528,7 +1540,7 @@ async function fetchOuraMetrics(){
    :'Oura最終取得：未取得';
  $('homeStepsLastSync').textContent=latest?
   '最終同期 '+new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',month:'numeric',day:'numeric'}).format(new Date(latest)):'Oura未同期';
- try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}renderOura();renderStepsPanel();await renderOuraCandidates(all);renderAnalytics();return all.length;
+ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}renderOura();renderStepsPanel();await renderOuraCandidates(all);renderAnalytics();renderPeriodRecap();return all.length;
 }
 
 
@@ -1827,7 +1839,7 @@ function choiceVisible(on,hasRemote=true){$('cloudChoice').classList.toggle('sho
 async function cloudFetch(){const {data,error}=await cloud.client.from('habit_states').select('data,revision,updated_at').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data}
 async function attachCloudUser(user){if(!cloud.client||cloud.user?.id===user.id&&cloud.loadPromise)return cloud.loadPromise;
 if(cloud.user&&cloud.user.id!==user.id)resetCoinWallet();
-cloud.user=user;cloud.ready=false;cloud.blocked=true;$('cloudLogout').hidden=false;$('cloudEmail').value=user.email||'';$('cloudLogin').hidden=true;$('cloudAuthPanel').hidden=true;$('cloudPasswordPanel').hidden=false;cloudMessage(`${user.email} でログイン済み。クラウドの記録を確認しています…`);
+cloud.user=user;cloud.ready=false;cloud.blocked=true;renderPeriodRecap();$('cloudLogout').hidden=false;$('cloudEmail').value=user.email||'';$('cloudLogin').hidden=true;$('cloudAuthPanel').hidden=true;$('cloudPasswordPanel').hidden=false;cloudMessage(`${user.email} でログイン済み。クラウドの記録を確認しています…`);
 cloud.baseSnapshot=restoreCloudBase(user.id)?.data||null;
 cloud.baseRevision=restoreCloudBase(user.id)?.revision??null;
 const freshLocal=window.HabitQuestCloudOnboard.canAdopt(
@@ -1885,10 +1897,10 @@ if(cloud.remote&&cloud.baseSnapshot){
  if(reconcileIndependentChecks(cloud.remote))return;
 }
 choiceVisible(true,!!cloud.remote);cloudMessage(cloud.remote?'クラウドに別の記録があります。どちらを使用するか選んでください（自動上書きはしません）。':'クラウドに記録がありません。この端末の記録をアップロードしてください。','warning')
-}catch(e){cloudMessage(`クラウドの読み込みに失敗：${e.message}。SupabaseのSQL・RLS・接続設定を確認してください。`,'warning')}finally{if(cloud.user?.id===user.id&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh')}})();return cloud.loadPromise}
+}catch(e){cloudMessage(`クラウドの読み込みに失敗：${e.message}。SupabaseのSQL・RLS・接続設定を確認してください。`,'warning')}finally{renderPeriodRecap();if(cloud.user?.id===user.id&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh')}})();return cloud.loadPromise}
 async function initCloud(){const config=getCloudConfig();$('sbUrl').value=config.url;$('sbKey').value=config.anonKey;if(!config.url&&!config.anonKey){cloudMessage('クラウド未設定。従来どおり端末内に保存しています。SupabaseのURLと公開可能なキーを入力してください。');return}if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(config.url)||!isPublicKey(config.anonKey)){cloudMessage('URLまたはキーの形式が不正です。Supabase Project URLとPublishable key（またはanon key）だけを設定してください。','warning');return}
 try{await loadCloudSdk();cloud.client=window.supabase.createClient(config.url.replace(/\/$/,''),config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-cloud.client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){cloudRecovering=true;setTimeout(showCloudRecoveryForm,250)}if(event==='SIGNED_OUT'){cloud.user=null;resetCoinWallet();cloud.ready=false;cloud.blocked=true;cloud.revision=null;cloud.loadPromise=null;cloud.baseSnapshot=null;cloud.baseRevision=null;choiceVisible(false);$('cloudLogout').hidden=true;$('cloudLogin').hidden=false;$('cloudAuthPanel').hidden=false;$('cloudPasswordPanel').hidden=true;$('cloudPassword').value='';$('cloudNewPassword').value='';cloudMessage('ログアウトしました。記録は端末内にも残っています。');checkOuraConnection();return}if(session?.user?.id&&cloud.user?.id!==session.user.id){setTimeout(()=>attachCloudUser(session.user),0)}});
+cloud.client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){cloudRecovering=true;setTimeout(showCloudRecoveryForm,250)}if(event==='SIGNED_OUT'){cloud.user=null;resetCoinWallet();cloud.ready=false;cloud.blocked=true;cloud.revision=null;cloud.loadPromise=null;cloud.baseSnapshot=null;cloud.baseRevision=null;choiceVisible(false);$('cloudLogout').hidden=true;$('cloudLogin').hidden=false;$('cloudAuthPanel').hidden=false;$('cloudPasswordPanel').hidden=true;$('cloudPassword').value='';$('cloudNewPassword').value='';cloudMessage('ログアウトしました。記録は端末内にも残っています。');renderPeriodRecap();checkOuraConnection();return}if(session?.user?.id&&cloud.user?.id!==session.user.id){setTimeout(()=>attachCloudUser(session.user),0)}});
 const {data,error}=await cloud.client.auth.getSession();if(error)throw error;
 if(data.session?.user){
   await attachCloudUser(data.session.user);
@@ -2007,13 +2019,101 @@ async function cloudPollLatest(){
  }finally{cloud.polling=false}
 }
 $('cloudRefresh').onclick=async()=>{if(!cloud.client||!cloud.user){cloudMessage('クラウド設定とログインを完了してください。','warning');return}if(cloud.blocked){cloud.loadPromise=null;await attachCloudUser(cloud.user);return}try{const current=await cloudFetch();if(cloud.seq!==cloud.syncedSeq)await saveCloud(true);else if(current&&Number(current.revision)!==Number(cloud.revision))await cloudPollLatest();else cloudMessage('☁ クラウドと同期済みです（改訂 '+cloud.revision+'）','good')}catch(e){cloudMessage('クラウド状態の確認に失敗：'+e.message,'warning')}};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloud.ready&&cloud.seq!==cloud.syncedSeq)saveCloud(true);if(document.visibilityState==='visible'){cloudPollLatest();if(cloud.user&&!ouraBusy)checkOuraConnection();if(cloud.user&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh')}});
-window.addEventListener('online',()=>{cloudPollLatest();if(cloud.user&&!ouraBusy)checkOuraConnection()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloud.ready&&cloud.seq!==cloud.syncedSeq)saveCloud(true);if(document.visibilityState==='visible'){void cloudPollLatest().finally(renderPeriodRecap);if(cloud.user&&!ouraBusy)checkOuraConnection();if(cloud.user&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh')}});
+window.addEventListener('online',()=>{void cloudPollLatest().finally(renderPeriodRecap);if(cloud.user&&!ouraBusy)checkOuraConnection()});
 setInterval(cloudPollLatest,120000);
 setInterval(()=>{if(cloud.user&&cloud.ready&&!cloud.blocked&&!coinBusy&&Date.now()-coinLastAttempt>60000&&coinWallet?.gameDay!==window.HabitQuestCoinShop.gameDayUTC(Date.now()))void gameWalletAction('refresh')},15000);
+/* Closed-period recap: only UI receipt status is stored locally per account. */
+let recapAuthSettled=false,recapScope=null,recapExpanded=false,recapKind='week',recapOffset=0,recapSeen={},recapDisplayed=null;
+const recapApi=window.HabitQuestPeriodRecap;
+function recapOwner(){
+ if(!recapAuthSettled)return null;
+ if(cloud.user)return cloud.ready&&!cloud.blocked?cloud.user.id:null;
+ try{if(localStorage.getItem(KEY+'-xp-owner'))return null}catch(_){}
+ return 'guest';
+}
+function recapFirstDay(){
+ const actual=Object.entries(state.checks).filter(([day,v])=>recapApi.valid(day)&&Object.values(v||{}).some(x=>x===true)).map(([day])=>day);
+ const dates=[state.xpStartDate,...state.habits.map(h=>h.createdOn),...actual].filter(recapApi.valid).sort();
+ return dates[0]||null;
+}
+function recapStorage(scope){return KEY+'-period-recap-'+scope}
+function recapRead(scope){try{const value=JSON.parse(localStorage.getItem(recapStorage(scope))||'{}');return value&&typeof value==='object'?value:{}}catch(_){return {}}}
+function recapPending(){return recapApi.pending(isoToday(),validXpStartDate(state.xpStartDate)||recapFirstDay(),recapSeen)}
+function recapPeriod(){return recapApi.period(isoToday(),recapKind,recapOffset)}
+function recapCanBrowse(p){const start=recapFirstDay();return !!(p&&start&&p.end>=start)}
+function recapWeekly(start){
+ const w=weeklyFor(parseDay(start));
+ const boss=window.HabitQuestWeeklyBoss.describe(start,w,state.rewardedWeeks.includes(start));
+ return {...w,boss};
+}
+function renderPeriodRecap(){
+ if(!recapApi)return;
+ const panel=$('periodRecap'),scope=recapOwner();
+ if(scope!==recapScope){recapScope=scope;recapDisplayed=null;recapExpanded=false;recapKind='week';recapOffset=0;recapSeen=scope?recapRead(scope):{}}
+ if(!scope){panel.hidden=true;return}
+ const today=isoToday(),first=recapFirstDay();
+ panel.hidden=!first||!['week','month'].some(k=>recapCanBrowse(recapApi.period(today,k)));
+ if(panel.hidden)return;
+ const pending=recapPending();
+ if(!recapExpanded&&pending.length){
+  recapKind=pending[0].kind;recapOffset=0;recapExpanded=true;
+ }
+ $('recapNotice').textContent=pending.length?pending.map(p=>p.kind==='week'?'先週':'先月').join('・')+'のレポートが届きました':'終了した週・月の記録を確認できます';
+ $('recapToggle').textContent=recapExpanded?'閉じる':'レポートを見る';
+ $('recapToggle').setAttribute('aria-expanded',String(recapExpanded));
+ $('recapBody').hidden=!recapExpanded;
+ if(!recapExpanded)return;
+ const p=recapPeriod();recapDisplayed=p;
+ $('recapWeek').setAttribute('aria-pressed',String(recapKind==='week'));
+ $('recapMonth').setAttribute('aria-pressed',String(recapKind==='month'));
+ $('recapRange').textContent=p.start.replaceAll('-','/')+' 〜 '+p.end.replaceAll('-','/');
+ $('recapOlder').disabled=!recapCanBrowse(recapApi.period(today,recapKind,recapOffset+1));
+ $('recapNewer').disabled=recapOffset===0;
+ $('recapDone').textContent=recapOffset===0?'確認した':'閉じる';
+ const report=recapApi.summarize({period:p,habits:state.habits,checks:state.checks,
+  activeOn:eligibleHabitDay,groupFor:window.HabitQuestGroups.groupFor,isMissing:(day,id)=>id==='oura_walking'&&window.HabitQuestOuraSteps.walkingEligible(day)?!Number.isFinite(state.ouraData[day]?.steps):isOuraMissing(day,id),
+  weekly:recapWeekly,stepsFor:day=>state.ouraData[day]?.steps});
+ const groupNames={investment:'自己投資',wellbeing:'良習慣',exercise:'運動',other:'その他'};
+ const days=p.days.length;
+ const groups=report.groups.filter(g=>g.id!=='other'||report.rows.some(h=>h.group==='other'));
+ const missionWeeks=report.weeks.filter(w=>w.target>0);
+ const mission=missionWeeks.filter(w=>w.complete).length;
+ const boss=report.weeks[0]?.boss;
+ const weekly=report.weeks[0];
+ const quest=recapKind==='week'?
+  (weekly?.target>0?'週間ミッション '+weekly.done+' / '+weekly.target+' 回':'週間ミッション対象なし'):
+  (missionWeeks.length?'週ミッション '+mission+' / '+missionWeeks.length+' 週達成（月内の日曜で集計）':'週間ミッション対象なし');
+ const bossText=recapKind==='week'&&boss&&boss.state!=='no-mission'?
+  '<br>'+esc(boss.name)+'：'+(boss.isDefeated?'討伐成功':'残りHP '+boss.hp+' / '+boss.totalHp)+(boss.awardRetained?'（獲得済み実績）':''):'';
+ const rows=report.rows.map(h=>'<div class="recap-row"><span>'+esc(h.name)+'</span><span><strong>'+h.done+' / '+h.observed+'日</strong>'+ (h.missing?'<small>Oura未取得 '+h.missing+'日</small>':'')+'</span></div>').join('');
+ const groupRows=groups.map(g=>'<div class="recap-group" data-group="'+g.id+'"><span>'+groupNames[g.id]+'</span><div class="recap-bar" aria-hidden="true"><i style="width:'+Math.round(g.days*100/days)+'%"></i></div><strong>'+g.days+'日</strong></div>').join('');
+ $('recapContent').innerHTML='<div class="recap-metrics">'+
+  '<div class="recap-metric"><span>習慣の達成回数</span><strong>'+report.checks+'回</strong></div>'+
+  '<div class="recap-metric"><span>1つ以上達成した日</span><strong>'+report.days+'/'+days+'日</strong></div>'+
+  '<div class="recap-metric"><span>8,001歩以上の日</span><strong>'+(report.steps.observed?report.steps.achieved+'/'+report.steps.observed+'日':'—')+'</strong></div></div>'+
+  '<div class="recap-boss">'+esc(quest)+bossText+'</div>'+
+  '<h3 class="recap-section-title">グループ別の実施日数</h3>'+groupRows+
+  '<h3 class="recap-section-title">習慣ごとの記録（達成 / 計測・対象日）</h3><div class="recap-list">'+(rows||'<div class="recap-row">対象習慣の記録はありません。</div>')+'</div>'+
+  '<p class="recap-note">保存済みの記録から集計しています。Ouraは未取得・未反映の可能性があり、同期後に数字が更新されます。歩数の分母は取得日数です。グループは同日に複数達成しても1日と数えます。</p>';
+}
+function closePeriodRecap(){
+ if(recapOffset===0&&recapDisplayed&&recapScope&&recapOwner()===recapScope){
+  const p=recapDisplayed;
+  if(!recapSeen[p.kind]||recapSeen[p.kind]<p.start)recapSeen[p.kind]=p.start;
+  try{localStorage.setItem(recapStorage(recapScope),JSON.stringify(recapSeen))}catch(_){}
+ }
+ recapExpanded=false;recapOffset=0;renderPeriodRecap();
+}
+$('recapToggle').onclick=()=>{if(recapExpanded){closePeriodRecap();return}recapExpanded=true;recapKind='week';recapOffset=0;renderPeriodRecap()};
+$('recapDone').onclick=closePeriodRecap;
+$('recapWeek').onclick=()=>{recapKind='week';recapOffset=0;renderPeriodRecap()};
+$('recapMonth').onclick=()=>{recapKind='month';recapOffset=0;renderPeriodRecap()};
+$('recapOlder').onclick=()=>{if(recapCanBrowse(recapApi.period(isoToday(),recapKind,recapOffset+1))){recapOffset++;renderPeriodRecap()}};
+$('recapNewer').onclick=()=>{if(recapOffset>0){recapOffset--;renderPeriodRecap()}};
 initGameShell();
 paintSectionIcons();
-initCloud();
+initCloud().finally(()=>{recapAuthSettled=true;renderPeriodRecap()});
 
 function showOuraAuthResult(){
  const params=new URLSearchParams(location.search);
