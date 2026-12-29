@@ -274,6 +274,7 @@
 <link rel="stylesheet" href="./resource-hud.css">
 <link rel="stylesheet" href="./g6-gameplay.css">
 <link rel="stylesheet" href="./period-recap.css">
+<link rel="stylesheet" href="./ai-review.css">
 </head>
 <body>
 <div class="wrap">
@@ -314,6 +315,12 @@
 <div class="sync-banner" id="appUpdateBanner" role="status" hidden><span>🆕 ゲームの新しいバージョンが利用できます。記録は保持したまま更新できます。</span><button type="button" id="appUpdateApply">更新する</button></div>
 <div class="sync-banner" id="syncBanner" role="status" hidden><span id="syncBannerText">クラウドの同期を確認してください。</span><button type="button" id="syncBannerOpen">同期を確認</button></div>
 <main id="screen-home" class="game-screen is-active" aria-label="ホーム画面">
+<section class="ai-review-panel" id="aiReviewPanel" aria-labelledby="aiReviewTitle">
+ <div class="ai-review-head"><div><h2 id="aiReviewTitle">今日の作戦会議</h2><p id="aiReviewNotice" role="status" aria-live="polite">レビューを確認しています</p></div><div><button type="button" id="aiReviewRefresh">更新</button> <button type="button" id="aiReviewCalendar">通知登録</button></div></div>
+ <div class="ai-review-slots" id="aiReviewSlots"></div>
+ <div class="ai-review-body" id="aiReviewBody"></div>
+ <div class="ai-review-history" id="aiReviewHistory"></div>
+</section>
 <section class="recap-panel" id="periodRecap" aria-labelledby="recapTitle" hidden>
  <div class="recap-head"><div><h2 id="recapTitle">冒険の振り返り</h2><p id="recapNotice" role="status">週次・月次レポート</p></div><button type="button" id="recapToggle" aria-expanded="false" aria-controls="recapBody">レポートを見る</button></div>
  <div id="recapBody" hidden>
@@ -557,6 +564,7 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 <script src="./cloud-config.js"></script>
 <script src="./period-recap.js"></script>
+<script src="./ai-review.js"></script>
 <script src="./goal-metrics.js"></script>
 <script src="./habit-lifecycle.js"></script>
 <script src="./sync-guard.js"></script>
@@ -706,6 +714,7 @@ function safeOuraAutoKeys(v){return Array.isArray(v)?[...new Set(v.filter(x=>typ
 
 let state=load(),offset=0,editing=null,artStage=0,mobileAutoExpanded=true,adventureFocusId=null;
 const cloud={client:null,user:null,ready:false,blocked:true,remote:null,revision:null,seq:0,syncedSeq:0,saving:false,timer:null,loadPromise:null,baseSnapshot:null,baseRevision:null};
+let aiReviewController=null;
 function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'null');if(a&&Array.isArray(a.habits)&&a.checks&&typeof a.checks==='object'){return normalizeHabitState({habits:a.habits.filter(validHabit),checks:a.checks,rewardedWeeks:Array.isArray(a.rewardedWeeks)?a.rewardedWeeks.filter(k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)):[],avatarImages:validAvatarImages(a.avatarImages),ouraData:validOuraData(a.ouraData),ouraAutoEnabled:a.ouraAutoEnabled===true,ouraAutoDays:safeOuraDates(a.ouraAutoDays),ouraAutoSuppressed:safeOuraDates(a.ouraAutoSuppressed),xpStartDate:a.xpStartDate,ouraTrackingVersion:a.ouraTrackingVersion,ouraAutoKeys:a.ouraAutoKeys,ouraSuppressedKeys:a.ouraSuppressedKeys,ouraIgnoredTypes:a.ouraIgnoredTypes})}}catch(e){}return normalizeHabitState({habits:defaultHabits.map(x=>({...x})),checks:{},rewardedWeeks:[],avatarImages:{},ouraData:{},ouraTrackingVersion:3,ouraAutoEnabled:true,ouraAutoKeys:[],ouraSuppressedKeys:[]})}
 function validAvatarImages(a){const o={};if(a&&typeof a==='object')for(const [k,v] of Object.entries(a))if(/^(?:[0-9]|10)$/.test(k)&&typeof v==='string'&&/^data:image\/(webp|png|jpeg);base64,/.test(v)&&v.length<1200000)o[k]=v;return o}
 function validOuraData(a){const o={};if(a&&typeof a==='object')for(const [day,row] of Object.entries(a)){if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!row||typeof row!=='object')continue;const safe={};for(const k of ['sleep','readiness','steps'])if(row[k]!==null&&Number.isFinite(Number(row[k])))safe[k]=Math.round(Number(row[k]));if(Object.keys(safe).length)o[day]=safe}return o}
@@ -889,7 +898,7 @@ function setGameScreen(screen){
   else button.removeAttribute('aria-current');
  });
  window.scrollTo({top:0,behavior:'auto'});
- if(screen==='home')renderPeriodRecap();
+ if(screen==='home'){renderPeriodRecap();void aiReviewController?.refresh()}
  if(screen==='shop'&&cloud.user&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh');
 }
 function gameProgress(){
@@ -1839,7 +1848,7 @@ function choiceVisible(on,hasRemote=true){$('cloudChoice').classList.toggle('sho
 async function cloudFetch(){const {data,error}=await cloud.client.from('habit_states').select('data,revision,updated_at').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data}
 async function attachCloudUser(user){if(!cloud.client||cloud.user?.id===user.id&&cloud.loadPromise)return cloud.loadPromise;
 if(cloud.user&&cloud.user.id!==user.id)resetCoinWallet();
-cloud.user=user;cloud.ready=false;cloud.blocked=true;renderPeriodRecap();$('cloudLogout').hidden=false;$('cloudEmail').value=user.email||'';$('cloudLogin').hidden=true;$('cloudAuthPanel').hidden=true;$('cloudPasswordPanel').hidden=false;cloudMessage(`${user.email} でログイン済み。クラウドの記録を確認しています…`);
+cloud.user=user;cloud.ready=false;cloud.blocked=true;renderPeriodRecap();if(typeof aiReviewController!=='undefined')void aiReviewController?.refresh(true);$('cloudLogout').hidden=false;$('cloudEmail').value=user.email||'';$('cloudLogin').hidden=true;$('cloudAuthPanel').hidden=true;$('cloudPasswordPanel').hidden=false;cloudMessage(`${user.email} でログイン済み。クラウドの記録を確認しています…`);
 cloud.baseSnapshot=restoreCloudBase(user.id)?.data||null;
 cloud.baseRevision=restoreCloudBase(user.id)?.revision??null;
 const freshLocal=window.HabitQuestCloudOnboard.canAdopt(
@@ -1900,7 +1909,7 @@ choiceVisible(true,!!cloud.remote);cloudMessage(cloud.remote?'クラウドに別
 }catch(e){cloudMessage(`クラウドの読み込みに失敗：${e.message}。SupabaseのSQL・RLS・接続設定を確認してください。`,'warning')}finally{renderPeriodRecap();if(cloud.user?.id===user.id&&cloud.ready&&!cloud.blocked)void gameWalletAction('refresh')}})();return cloud.loadPromise}
 async function initCloud(){const config=getCloudConfig();$('sbUrl').value=config.url;$('sbKey').value=config.anonKey;if(!config.url&&!config.anonKey){cloudMessage('クラウド未設定。従来どおり端末内に保存しています。SupabaseのURLと公開可能なキーを入力してください。');return}if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(config.url)||!isPublicKey(config.anonKey)){cloudMessage('URLまたはキーの形式が不正です。Supabase Project URLとPublishable key（またはanon key）だけを設定してください。','warning');return}
 try{await loadCloudSdk();cloud.client=window.supabase.createClient(config.url.replace(/\/$/,''),config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-cloud.client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){cloudRecovering=true;setTimeout(showCloudRecoveryForm,250)}if(event==='SIGNED_OUT'){cloud.user=null;resetCoinWallet();cloud.ready=false;cloud.blocked=true;cloud.revision=null;cloud.loadPromise=null;cloud.baseSnapshot=null;cloud.baseRevision=null;choiceVisible(false);$('cloudLogout').hidden=true;$('cloudLogin').hidden=false;$('cloudAuthPanel').hidden=false;$('cloudPasswordPanel').hidden=true;$('cloudPassword').value='';$('cloudNewPassword').value='';cloudMessage('ログアウトしました。記録は端末内にも残っています。');renderPeriodRecap();checkOuraConnection();return}if(session?.user?.id&&cloud.user?.id!==session.user.id){setTimeout(()=>attachCloudUser(session.user),0)}});
+cloud.client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){cloudRecovering=true;setTimeout(showCloudRecoveryForm,250)}if(event==='SIGNED_OUT'){cloud.user=null;aiReviewController?.render();resetCoinWallet();cloud.ready=false;cloud.blocked=true;cloud.revision=null;cloud.loadPromise=null;cloud.baseSnapshot=null;cloud.baseRevision=null;choiceVisible(false);$('cloudLogout').hidden=true;$('cloudLogin').hidden=false;$('cloudAuthPanel').hidden=false;$('cloudPasswordPanel').hidden=true;$('cloudPassword').value='';$('cloudNewPassword').value='';cloudMessage('ログアウトしました。記録は端末内にも残っています。');renderPeriodRecap();checkOuraConnection();return}if(session?.user?.id&&cloud.user?.id!==session.user.id){setTimeout(()=>attachCloudUser(session.user),0)}});
 const {data,error}=await cloud.client.auth.getSession();if(error)throw error;
 if(data.session?.user){
   await attachCloudUser(data.session.user);
@@ -2111,6 +2120,16 @@ $('recapWeek').onclick=()=>{recapKind='week';recapOffset=0;renderPeriodRecap()};
 $('recapMonth').onclick=()=>{recapKind='month';recapOffset=0;renderPeriodRecap()};
 $('recapOlder').onclick=()=>{if(recapCanBrowse(recapApi.period(isoToday(),recapKind,recapOffset+1))){recapOffset++;renderPeriodRecap()}};
 $('recapNewer').onclick=()=>{if(recapOffset>0){recapOffset--;renderPeriodRecap()}};
+aiReviewController=window.HabitQuestAIReview?.createController({getClient:()=>cloud.client,getUser:()=>cloud.user,root:$('aiReviewPanel')});
+$('aiReviewCalendar').onclick=()=>{
+ const file=window.HabitQuestReminder.reviewCalendarFile(Date.now());
+ const url=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='habit-quest-ai-review.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ toast('9時・12時・17時の予定を端末カレンダーへ取り込んでください。');
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void aiReviewController?.refresh(true)});
+window.addEventListener('online',()=>void aiReviewController?.refresh(true));
+setInterval(()=>{if(document.visibilityState==='visible')void aiReviewController?.refresh()},60000);
 initGameShell();
 paintSectionIcons();
 initCloud().finally(()=>{recapAuthSettled=true;renderPeriodRecap()});

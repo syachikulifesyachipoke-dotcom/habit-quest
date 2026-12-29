@@ -35,5 +35,16 @@
    'URL:'+home,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',
    'DESCRIPTION:'+escapeIcs('HABIT QUESTの時間です'),'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
  }
- root.HabitQuestReminder=Object.freeze({validTime,nextJapanDate,calendarFile});
+ function reviewCalendarFile(now,home='https://syachikulifesyachipoke-dotcom.github.io/habit-quest/'){
+  const times=['09:00','12:00','17:00'];
+  const names=['朝の作戦会議','午前の振り返り','進捗レビュー'];
+  const docs=times.map((time,i)=>calendarFile(time,now,home)
+    .replace('UID:habit-quest-daily-','UID:habit-quest-review-')
+    .replace('SUMMARY:'+escapeIcs('HABIT QUEST｜今日の冒険へ'),'SUMMARY:'+escapeIcs('HABIT QUEST｜'+names[i]))
+    .replace('DESCRIPTION:'+escapeIcs('今日の習慣を確認しましょう。通知をタップし、ゲームを開いてください。 '+home),'DESCRIPTION:'+escapeIcs('新着レビューを確認。配信処理に時間がかかる場合は更新してください。 '+home)));
+  const prefix=docs[0].slice(0,docs[0].indexOf('BEGIN:VEVENT'));
+  const events=docs.map(t=>t.slice(t.indexOf('BEGIN:VEVENT'),t.indexOf('END:VCALENDAR')));
+  return prefix+events.join('')+'END:VCALENDAR\r\n';
+ }
+ root.HabitQuestReminder=Object.freeze({validTime,nextJapanDate,calendarFile,reviewCalendarFile});
 })(typeof window==='undefined'?globalThis:window);
