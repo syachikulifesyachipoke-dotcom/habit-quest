@@ -1848,7 +1848,7 @@ function choiceVisible(on,hasRemote=true){$('cloudChoice').classList.toggle('sho
 async function cloudFetch(){const {data,error}=await cloud.client.from('habit_states').select('data,revision,updated_at').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data}
 async function attachCloudUser(user){if(!cloud.client||cloud.user?.id===user.id&&cloud.loadPromise)return cloud.loadPromise;
 if(cloud.user&&cloud.user.id!==user.id)resetCoinWallet();
-cloud.user=user;cloud.ready=false;cloud.blocked=true;renderPeriodRecap();void aiReviewController?.refresh(true);$('cloudLogout').hidden=false;$('cloudEmail').value=user.email||'';$('cloudLogin').hidden=true;$('cloudAuthPanel').hidden=true;$('cloudPasswordPanel').hidden=false;cloudMessage(`${user.email} でログイン済み。クラウドの記録を確認しています…`);
+cloud.user=user;cloud.ready=false;cloud.blocked=true;renderPeriodRecap();if(typeof aiReviewController!=='undefined')void aiReviewController?.refresh(true);$('cloudLogout').hidden=false;$('cloudEmail').value=user.email||'';$('cloudLogin').hidden=true;$('cloudAuthPanel').hidden=true;$('cloudPasswordPanel').hidden=false;cloudMessage(`${user.email} でログイン済み。クラウドの記録を確認しています…`);
 cloud.baseSnapshot=restoreCloudBase(user.id)?.data||null;
 cloud.baseRevision=restoreCloudBase(user.id)?.revision??null;
 const freshLocal=window.HabitQuestCloudOnboard.canAdopt(
