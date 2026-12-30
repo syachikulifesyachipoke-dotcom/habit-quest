@@ -1,3 +1,5 @@
+> **2026-12-31 廃止済み**：以下は旧仕様の記録です。アプリの作戦会議表示・取得と定期配信を終了し、既存DBは削除しません。再設定・復活は行わないでください。
+
 # Scheduled action review (09:00 / 12:00 / 17:00 JST)
 
 - ChatGPT scheduled job collects available conversation context, builds a more detailed review in ChatGPT, then writes one **minimized action-code snapshot** per date/slot into Supabase. Retrieval is not exhaustive; if unavailable an empty unavailable snapshot is permitted. If the connector fails, report failure honestly and do not invent a review.
