@@ -27,6 +27,17 @@
   return ['week','month'].map(kind=>period(today,kind)).filter(p=>p&&p.end>=firstDay&&
    (!valid(seen[p.kind])||seen[p.kind]<p.start));
  }
+ // Confirmed consecutive calendar days, not a count within the selected period.
+ // A missing/unchecked or inactive day breaks the confirmed sequence.
+ // Only the live tracker may give today a grace day while recording is ongoing.
+ function habitStreak({habit,checks,end,activeOn,graceToday=false}){
+  if(!habit||!valid(end)||!checks||typeof activeOn!=='function')return 0;
+  const done=day=>activeOn(habit,day)&&checks[day]?.[habit.id]===true;
+  let day=end,count=0;
+  if(graceToday&&activeOn(habit,end)&&!done(end))day=shift(end,-1);
+  while(count<20000&&valid(day)&&done(day)){count++;day=shift(day,-1)}
+  return count;
+ }
  // Record and observed-day counts are deliberately distinct from weekly mission goals.
  function summarize({period:p,habits,checks,activeOn,groupFor,isMissing,weekly,stepsFor}){
   if(!p)return null;
@@ -45,7 +56,7 @@
     observed++;
     if(yes){done++;allDays.add(day);groupDays.get(g.id).add(day);g.checks++}
    }
-   if(observed+missing)rows.push({id:h.id,name:h.name,group:g.id,done,observed,missing});
+   if(observed+missing)rows.push({id:h.id,name:h.name,group:g.id,done,observed,missing,streak:habitStreak({habit:h,checks,end:p.end,activeOn})});
   }
   for(const g of groups)g.days=groupDays.get(g.id).size;
   const weeks=p.days.filter(day=>date(day).getUTCDay()===0).map(day=>{
@@ -58,5 +69,5 @@
    missing:rows.reduce((a,h)=>a+h.missing,0),groups,rows,weeks,
    steps:{observed:steps.length,achieved:steps.filter(n=>n>8000).length}};
  }
- root.HabitQuestPeriodRecap=Object.freeze({period,pending,summarize,valid});
+ root.HabitQuestPeriodRecap=Object.freeze({period,pending,summarize,valid,habitStreak});
 })(typeof window==='undefined'?globalThis:window);

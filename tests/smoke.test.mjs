@@ -24,9 +24,11 @@ test('static HTML IDs are unique', () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
-test('homepage prioritizes RPG avatar on mobile', () => {
-  assert.match(html, /main>\.intro\{order:0!important/);
-  assert.match(html, /main>\.content\{order:1!important/);
+test('homepage prioritizes tracking before optional review and RPG content', () => {
+  assert.ok(html.indexOf('id="habitCheckPanel"') < html.indexOf('id="aiReviewPanel"'));
+  assert.ok(html.indexOf('id="habitCheckPanel"') < html.indexOf('id="questPanel"'));
+  assert.match(html, /<details class="ai-review-panel home-disclosure"/);
+  assert.match(read('home-dashboard.css'), /#screen-home>\.content\{display:block/);
 });
 
 test('weekly matrix and all automatic habit rows remain accessible', () => {
@@ -39,7 +41,9 @@ test('weekly matrix and all automatic habit rows remain accessible', () => {
 
 test('today counts every registered habit and three streak categories replace old single display', () => {
   assert.match(html, /displayHabits\(\)\.filter\(h=>checked\(t,h\.id\)\)\.length/);
-  assert.match(html,/id="groupStreaks"/);for(const k of ['streakInvestment','streakWellbeing','streakExercise'])assert.match(html,new RegExp('id="'+k+'"'));
+  assert.match(html,/const groupStreaks=currentGroupStreaks/);
+  assert.match(html,/tracker-group-streak/);
+  assert.match(html,/habitStreak/);
   assert.match(html, /週間ミッションONの習慣の目標合計/);
 });
 
@@ -109,7 +113,7 @@ test('phase A-2 lifecycle module is loaded and cached offline',()=>{
 
 test('streak remains a manual-habit metric even when mission setting changes',()=>{
  assert.match(html,/const anyDone=k=>state\.habits\.some\(h=>\{const day=dayKey\(k\);return !isOuraAutoHabit\(h\)&&eligibleHabitDay\(h,day\)/);
- assert.match(html,/グループ別連続記録/);
+ assert.match(html,/tracker-group-streak/);
 });
 
 test('sync safety guard is loaded and refuses downgrades before auto-replacement',()=>{

@@ -1,0 +1,128 @@
+/* Check-first home. All secondary information is optional; historical records
+   and the underlying seven-day check handlers are unchanged. */
+#screen-home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:16px;align-items:start}
+#screen-home>.content{display:block;min-width:0;margin:0}
+.home-secondary,.home-inbox,.home-adventure{display:grid;gap:10px;min-width:0}
+#screen-home .tracker-panel{padding:20px;background:#181d31;border-color:#3b4059;min-width:0}
+.tracker-panel .panel-heading{align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tracker-title{font-size:21px;font-weight:900;letter-spacing:-.025em;margin:0 0 5px}
+.tracker-today{display:flex;align-items:center;gap:6px;color:#b8c2df;font-size:11px;white-space:nowrap}
+.tracker-today strong{font-size:16px;line-height:1.1;color:#8cebdc;font-variant-numeric:tabular-nums}
+.today-meter{width:58px;height:5px;border-radius:99px;background:#343a54;overflow:hidden;margin-left:3px}
+.today-meter i{display:block;height:100%;width:0;background:#68ddca;border-radius:99px;transition:width .2s}
+.tracker-panel .week-nav{gap:5px;margin:0}
+.tracker-panel .week-range{margin-right:2px;white-space:nowrap}
+.tracker-panel .week-nav .btn{min-height:35px;padding:6px 10px;font-size:12px}
+.tracker-panel .track-head,.tracker-panel .habit-row{grid-template-columns:minmax(116px,1.85fr) repeat(7,minmax(28px,.7fr)) minmax(44px,.55fr);gap:4px;min-width:0}
+.tracker-panel .track-head{padding:9px 0 8px;font-size:11px}
+.tracker-panel .habit-row{padding:7px 0;min-height:48px;border-left:0}
+.tracker-panel .habit-info{gap:5px;min-width:0}
+.tracker-panel .habit-icon{width:28px;min-width:28px;height:28px;font-size:15px;border-radius:9px}
+.tracker-panel .habit-icon svg{width:17px;height:17px}
+.tracker-panel .habit-label{flex:1;min-width:0}
+.tracker-panel .habit-name{font-size:13px;line-height:1.25;text-decoration:none;white-space:normal;overflow-wrap:anywhere;padding:0 1px}
+.tracker-panel .habit-name:hover{text-decoration:underline}
+.tracker-panel .habit-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px;line-height:1.2}
+.tracker-panel .habit-goal{font-size:10px;margin:0;color:#a7b1ce}
+.habit-streak{font-size:10px;color:#9aa5c1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.habit-streak.has-streak{color:#f5ce90;font-weight:800}
+.tracker-panel .edit-habit{padding:2px;color:#9aa7c7;min-width:19px}
+.tracker-panel .check{width:100%;max-width:36px;min-width:25px;height:34px;border-radius:8px}
+.tracker-panel .check[data-today=true]{outline:1px solid #80aece;outline-offset:1px}
+.tracker-panel .check.checked[data-today=true]{outline-color:#a7f7df}
+.tracker-panel .tracker-group-heading{margin:9px 0 2px;padding:7px 9px;background:#242a42;border-radius:7px}
+.tracker-panel .tracker-group-heading strong{font-size:12px;letter-spacing:0}
+.tracker-panel .tracker-group-streak{font-size:11px;color:#e5ddff;font-weight:800;white-space:nowrap}
+.tracker-panel .tracker-group-heading[data-group=wellbeing] .tracker-group-streak{color:#f5ce90}
+.tracker-panel .tracker-group-heading[data-group=exercise] .tracker-group-streak{color:#83e7d4}
+.tracker-panel .group-today{font-size:10px;font-weight:500;margin-left:3px;color:#aeb9d6}
+.tracker-note{font-size:10px;line-height:1.5;color:#a6b0ce;margin:10px 0 0}
+.tracker-panel .tracker-footer{margin-top:10px;gap:8px}
+.tracker-panel .legend{gap:8px;font-size:10px;flex-wrap:wrap}
+.tracker-panel .tracker-footer .btn{padding:7px 10px;font-size:11px;min-height:34px}
+.home-disclosure,.home-secondary .recap-panel{margin:0;padding:0;border:1px solid #414763;border-radius:13px;background:#1c2237;min-width:0}
+.home-disclosure>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:13px 14px;min-height:48px;font-size:13px;font-weight:800}
+.home-disclosure>summary::-webkit-details-marker{display:none}
+.home-disclosure>summary:after{content:'›';color:#a7b1d0;font-size:19px;line-height:1;transition:transform .15s;flex:none}
+.home-disclosure[open]>summary:after{transform:rotate(90deg)}
+.home-disclosure>summary>span{min-width:0;flex:1}
+.home-disclosure>summary>small{font-size:10px;color:#c0b6f2;font-weight:700;text-align:right;max-width:50%;overflow-wrap:anywhere}
+.home-disclosure[open]>summary{border-bottom:1px solid #3b425c}
+.home-disclosure>.ai-review-head,.home-disclosure>.ai-review-slots,.home-disclosure>.ai-review-body,.home-disclosure>.ai-review-history{margin:10px 12px}
+.home-disclosure>.ai-review-head{justify-content:flex-end}
+.home-disclosure>.g7-quest-panel,.home-disclosure>.daily-quest,.home-disclosure>.world-peek,.home-disclosure>.quest-panel{margin:10px 12px}
+.home-disclosure>.quest-panel{padding:12px;border-radius:10px}
+.home-secondary .recap-panel{padding:12px 14px}
+.home-secondary .recap-panel[data-unread=true] .recap-head button{background:#48376b;border-color:#a68be8;color:#f2eaff}
+.home-secondary .recap-head h2{font-size:13px}
+.home-secondary .recap-head p{font-size:10px;line-height:1.4}
+.home-secondary .recap-head button{font-size:11px;flex:none;min-height:35px}
+.home-secondary .recap-metric{padding:8px 7px;border-radius:8px}
+.home-secondary .recap-metric span{font-size:10px}
+.home-secondary .recap-metric strong{font-size:17px}
+.home-secondary .recap-group{grid-template-columns:65px 1fr 30px}
+.home-secondary .recap-list{gap:0}
+.home-secondary .recap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(66px,.8fr) 58px;gap:6px;padding:7px 8px;border-bottom:1px solid #31394f;font-size:12px;align-items:center}
+.home-secondary .recap-row:last-child{border-bottom:0}
+.home-secondary .recap-row>:nth-child(2),.home-secondary .recap-row>:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.home-secondary .recap-column-head{background:#2a3049;color:#b8c3df;font-size:10px}
+.home-secondary .recap-group-label{background:#25283f;color:#cfbafa;font-size:10px;padding:5px 8px}
+.home-secondary .recap-group-label[data-group=wellbeing]{color:#f5ce90}
+.home-secondary .recap-group-label[data-group=exercise]{color:#83e7d4}
+.home-secondary .recap-streak{color:#f5ce90}
+.home-secondary .recap-row small{font-size:9px}
+.home-secondary .steps-panel{padding:13px 14px;border-radius:13px}
+.home-secondary .steps-panel h3{font-size:13px}
+.home-secondary .steps-value{font-size:24px}
+.home-secondary .steps-foot{gap:5px;margin-top:7px}
+.home-secondary .steps-foot>small{font-size:10px}
+.home-secondary .steps-actions button{padding:6px 8px;min-height:32px}
+.home-adventure .companion-card{display:grid;grid-template-columns:1fr 100px;gap:5px 8px;min-height:0;max-height:none;padding:13px 14px;border-radius:13px}
+.home-adventure .companion-top{grid-column:1;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.home-adventure .companion-top .level{font-size:18px}
+.home-adventure .companion-top .tag{padding:4px 7px;font-size:10px;white-space:normal}
+.home-adventure .avatar-box{grid-column:2;grid-row:1 / span 3;height:96px;margin:0}
+.home-adventure .avatar-box:after{width:65px}
+.home-adventure .companion-bottom{grid-column:1;align-items:start;gap:5px;flex-wrap:wrap}
+.home-adventure .companion-title{font-size:13px}
+.home-adventure .companion-next,.home-adventure .xp-val{font-size:10px}
+.home-adventure .xp-start-line{font-size:9px}
+.home-adventure .progress{grid-column:1;margin-top:2px;height:6px}
+@media(max-width:960px){
+ #screen-home{grid-template-columns:minmax(0,1fr);gap:12px}
+ .home-secondary{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .home-adventure{grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media(max-width:760px){
+ #screen-home{display:grid;gap:10px}
+ #screen-home>.content{margin:0}
+ #screen-home .tracker-panel{padding:12px 9px}
+ .tracker-title{font-size:18px}
+ .tracker-panel .panel-heading{flex-direction:row;align-items:flex-start;gap:8px;margin-bottom:8px}
+ .tracker-panel .week-nav{max-width:100%;justify-content:flex-end;flex-wrap:wrap}
+ .tracker-panel .week-range{font-size:11px}
+ .tracker-panel .week-nav .btn{padding:6px 8px;min-height:32px}
+ .tracker-panel .track-head,.tracker-panel .habit-row{grid-template-columns:minmax(76px,1fr) repeat(7,minmax(25px,1fr));gap:3px;min-width:0}
+ .tracker-panel .track-head{padding:6px 0}
+ .tracker-panel .track-head>div:first-child{font-size:9px;white-space:normal;line-height:1.2}
+ .tracker-panel .habit-row{min-height:44px;padding:4px 0}
+ .tracker-panel .habit-info{gap:2px}
+ .tracker-panel .habit-name{font-size:11px;line-height:1.2}
+ .tracker-panel .habit-meta{gap:2px}
+ .tracker-panel .habit-streak{font-size:9px}
+ .tracker-panel .edit-habit{min-width:14px;width:14px;padding:2px 0}
+ .tracker-panel .check{width:100%;min-width:25px;max-width:39px;height:35px;min-height:35px;border-radius:7px}
+ .tracker-panel .tracker-group-heading{padding:6px 8px;margin:6px 0 1px}
+ .tracker-panel .tracker-group-heading strong{font-size:11px}
+ .tracker-panel .tracker-group-streak{font-size:10px}
+ .tracker-panel .group-today{font-size:9px}
+ .tracker-panel .habit-row .rate,.tracker-panel .track-head .rate{display:none}
+ .tracker-panel .tracker-footer{align-items:flex-start}
+ .home-secondary,.home-adventure{grid-template-columns:minmax(0,1fr);gap:9px}
+ .home-adventure{grid-column:auto}
+}
+@media(max-width:360px){
+ .tracker-panel .track-head,.tracker-panel .habit-row{grid-template-columns:minmax(65px,1fr) repeat(7,minmax(23px,1fr));gap:2px}
+ .tracker-panel .check{min-width:23px}
+ .tracker-panel .habit-name{font-size:10px}
+}

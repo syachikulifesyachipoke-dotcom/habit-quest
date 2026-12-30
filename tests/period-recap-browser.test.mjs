@@ -35,12 +35,22 @@ const verify=`<script>
  const state=localStorage.getItem('habit-quest-v1'),xp=$('totalXp').textContent;
  ok(!$('periodRecap').hidden,'report entry unavailable');
  if(mode==='first'){
-  ok(!$('recapBody').hidden,'new weekly report not opened automatically');
+  ok($('recapBody').hidden&&$('periodRecap').dataset.unread==='true','pending summary must be shown without expanding');
+  ok($('recapToggle').textContent.includes('2件'),'both pending reports not indicated');
+  $('recapToggle').click();
+  ok(!$('recapBody').hidden,'pending report not opened on tap');
   ok($('recapRange').textContent==='2027/02/22 〜 2027/02/28','wrong week');
   ok($('recapContent').textContent.includes('3回'),'check count incorrect');
   ok($('recapContent').textContent.includes('2/7日'),'day count incorrect');
+  ok($('recapContent').textContent.includes('期末連続'),'streak column missing');
+  ok([...$('recapContent').querySelectorAll('.recap-streak')].some(x=>x.textContent==='1日'),'period-end streak incorrect');
+  $('recapToggle').click();
+  ok($('recapBody').hidden&&$('periodRecap').dataset.unread==='true','closing falsely acknowledged pending report');
+  $('recapToggle').click();
   $('recapDone').click();
-  ok(!$('recapBody').hidden&&$('recapMonth').getAttribute('aria-pressed')==='true','month not opened after week');
+  ok($('recapBody').hidden&&$('recapToggle').textContent.includes('1件'),'remaining monthly report not indicated');
+  $('recapToggle').click();
+  ok(!$('recapBody').hidden&&$('recapMonth').getAttribute('aria-pressed')==='true','pending month not opened on tap');
   ok($('recapRange').textContent==='2027/02/01 〜 2027/02/28','wrong month');
   $('recapDone').click();
   ok($('recapBody').hidden,'reports not closed');
@@ -57,7 +67,8 @@ const verify=`<script>
  }else if(mode==='reopen'){
   ok($('recapBody').hidden,'acknowledged report re-opened on reload');
  }else{
-  ok(!$('recapBody').hidden,'new week not opened');
+  ok($('recapBody').hidden&&$('periodRecap').dataset.unread==='true','new week must indicate unread without expansion');
+  $('recapToggle').click();
   ok($('recapRange').textContent==='2027/03/01 〜 2027/03/07','wrong new week');
  }
  ok(state===localStorage.getItem('habit-quest-v1')&&xp===$('totalXp').textContent,'recap mutated habit history or XP');
