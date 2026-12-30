@@ -1,6 +1,6 @@
 # AI INBOX (独立した最小タスク受信箱)
 
-- 公開画面: `/habit-quest/secretary/`。同一の無料ホスティングと既存認証を再利用するが、独立したUI、PWA scope/cache、テーブル。既存Habit Questの画面、習慣、XP、コイン、Ouraを変更しない。
+- 公開画面: `/habit-quest/secretary/index.html`。同一の無料ホスティングと既存認証を再利用するが、独立したUI、PWA scope/cache、テーブル。既存Habit Questの画面、習慣、XP、コイン、Ouraを変更しない。
 - Auth: Supabaseの同一プロジェクトの既存アカウント。本人以外の読み書きはRLSで拒否。公開鍵のみ参照。ログアウトは共通アカウントに影響する。
 - タスク: 件名160文字、期限（明示のない場合は未設定）、分類、優先度、未完了/完了/保留、登録元、作成/更新/完了時刻。個人のデータはGitHub、静的HTML、SWキャッシュに保存しない。UIから手動追加・編集・完了/取消・保留/再開可能。
 - ChatGPT連携: アプリの「連携設定」からカスタム指示をコピーして、通常チャットに適用する。Supabaseの接続ツールを利用できるチャットで明示的なタスク依頼を `select * from ai_secretary_private.capture_task(...)` に送る。既存の固定本人アカウントだけに保存。同期成功はDB結果で確認する。全ChatGPTモードでのツール使用や検索網羅性は保証しない。
