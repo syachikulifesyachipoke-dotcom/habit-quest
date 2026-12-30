@@ -24,10 +24,11 @@ test('static HTML IDs are unique', () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
-test('homepage prioritizes tracking before optional review and RPG content', () => {
-  assert.ok(html.indexOf('id="habitCheckPanel"') < html.indexOf('id="aiReviewPanel"'));
+test('homepage prioritizes tracking before report and RPG content and retires AI review', () => {
+  assert.ok(html.includes('id="periodRecap"') && html.indexOf('id="habitCheckPanel"') < html.indexOf('id="periodRecap"'));
   assert.ok(html.indexOf('id="habitCheckPanel"') < html.indexOf('id="questPanel"'));
-  assert.match(html, /<details class="ai-review-panel home-disclosure"/);
+  assert.doesNotMatch(html, /aiReview|ai-review|今日の作戦会議|hq_ai_reviews/);
+  assert.doesNotMatch(sw, /ai-review\.(js|css)/);
   assert.match(read('home-dashboard.css'), /#screen-home>\.content\{display:block/);
 });
 
@@ -40,7 +41,8 @@ test('weekly matrix and all automatic habit rows remain accessible', () => {
 });
 
 test('today counts every registered habit and three streak categories replace old single display', () => {
-  assert.match(html, /displayHabits\(\)\.filter\(h=>checked\(t,h\.id\)\)\.length/);
+  assert.match(html, /visibleHabits=displayHabits\(\),todayCount=visibleHabits\.filter\(h=>checked\(t,h\.id\)\)\.length,todayTotal=visibleHabits\.length/);
+  assert.match(html, /今日の達成<\/span><strong id="todayDone" aria-live="polite"/);
   assert.match(html,/const groupStreaks=currentGroupStreaks/);
   assert.match(html,/tracker-group-streak/);
   assert.match(html,/habitStreak/);

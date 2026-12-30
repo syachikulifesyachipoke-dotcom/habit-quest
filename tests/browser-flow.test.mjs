@@ -35,6 +35,14 @@ const injection=`<script>
  const requireOk=(yes,label)=>{if(!yes)throw Error(label)};
  const state=()=>JSON.parse(localStorage.getItem('habit-quest-v1'));
  const xp=()=>document.getElementById('totalXp').textContent;
+ const todayCounts=()=>{
+  const rows=[...document.querySelectorAll('#tracker .habit-row')];
+  const selected=rows.map(r=>r.querySelector('[data-today="true"]')).filter(Boolean);
+  const done=selected.filter(b=>b.getAttribute('aria-pressed')==='true').length;
+  requireOk(document.getElementById('todayDone').textContent===done+'/'+rows.length,'today achievement count differs from visible rows');
+ };
+ requireOk(!document.getElementById('aiReviewPanel')&&!window.HabitQuestAIReview,'retired AI review present');
+ todayCounts();
  const fireForm=()=>document.getElementById('habitForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
  const tabs=['home','character','events','shop','options'];
  for(const tab of tabs){
@@ -78,6 +86,7 @@ const injection=`<script>
  fireForm();
  let h=state().habits.find(x=>x.name===name);
  requireOk(!!h,'habit not saved');
+ todayCounts();
  requireOk(document.getElementById('headerXp').textContent===document.getElementById('totalXp').textContent,'header XP initially inconsistent');
  requireOk(document.getElementById('headerCoins').textContent==='—','offline coin HUD should show unavailable state');
  requireOk(/^\\d{4}-\\d{2}-\\d{2}$/.test(h.createdOn),'creation date missing');
@@ -88,6 +97,7 @@ const injection=`<script>
  currentButton.click();
  const day=currentButton.dataset.day;
  requireOk(state().checks[day]?.[h.id]===true,'check missing');
+ todayCounts();
  requireOk(document.getElementById('streakInvestment').textContent==='1','investment category streak must rise after custom habit check');
  requireOk(document.querySelector('.tracker-group-heading[data-group="investment"]'),'investment category heading missing after adding habit');
  requireOk(Number(document.getElementById('bossHp').textContent.split('/')[0])===bossHpBefore-20,'weekly boss damage is not aligned with checkbox');
@@ -129,12 +139,14 @@ const injection=`<script>
  requireOk(!!h,'habit definition was deleted');
  requireOk(h.activeIntervals.at(-1).until!==null,'habit did not archive');
  requireOk(!document.querySelector('[data-edit="'+h.id+'"]'),'archived habit remains in tracker');
+ todayCounts();
  requireOk(state().checks[day]?.[h.id]===true,'archive deleted check');
  requireOk(xp()===xpBefore,'archive changed XP');
  document.querySelector('#archivedHabitList [data-restore="'+h.id+'"]').click();
  h=state().habits.find(x=>x.id===h.id);
  requireOk(h.activeIntervals.at(-1).until===null,'restore failed');
  requireOk(!!document.querySelector('[data-edit="'+h.id+'"]'),'restored habit missing from tracker');
+ todayCounts();
  requireOk(state().checks[day]?.[h.id]===true,'restore deleted history');
  requireOk(xp()===xpBefore,'restore changed XP');
  // Test the actual Export button and File input Import flow, not only JSON.parse.
@@ -156,6 +168,7 @@ const injection=`<script>
  requireOk(!!checkedButton&&!checkedButton.disabled,'cannot toggle backed up check');
  checkedButton.click();
  requireOk(state().checks[day]?.[h.id]!==true,'test did not create a changed check');
+ todayCounts();
  requireOk(document.getElementById('journeyBadgeTitle').textContent==='冒険のはじまり','badge did not revert when the check was undone');
  requireOk(document.querySelector('#eventChapters [data-story-day="1"]').disabled,'undo must lock first chapter');
  requireOk(!document.getElementById('worldTodayText').textContent.includes('今日の出会い'),'scene did not clear after unchecked habit');
@@ -171,6 +184,7 @@ const injection=`<script>
   await new Promise(resolve=>setTimeout(resolve,50));
  const reimported=state().habits.find(x=>x.id===h.id);
  requireOk(state().checks[day]?.[h.id]===true,'JSON import failed to restore check');
+ todayCounts();
  requireOk(reimported.targetHistory?.length>0&&reimported.activeIntervals?.length>0,'JSON import lost lifecycle');
  requireOk(xp()===xpBefore,'JSON import changed XP');
  requireOk(document.getElementById('journeyBadgeTitle').textContent==='旅立ちの証','restored check did not restore badge');
@@ -184,9 +198,9 @@ const injection=`<script>
   const last=document.getElementById('headerCoins').closest('.resource-pill').getBoundingClientRect();
   requireOk(last.right<=header.right+2,'resource HUD overflows header on narrow screen');
   requireOk(last.left>=header.left-2,'resource HUD is not inside header');
-  const tracker=document.getElementById('habitCheckPanel').getBoundingClientRect(),review=document.getElementById('aiReviewPanel').getBoundingClientRect();
-  requireOk(tracker.top<review.top,'mobile primary tracker must appear before review');
-  requireOk(!document.getElementById('aiReviewPanel').open,'review should be compact by default');
+  const tracker=document.getElementById('habitCheckPanel').getBoundingClientRect(),steps=document.getElementById('stepsHome').getBoundingClientRect();
+  requireOk(tracker.top<steps.top,'mobile primary tracker must appear before secondary content');
+  requireOk(!document.getElementById('aiReviewPanel'),'retired review panel must not exist');
   requireOk(document.querySelector('#tracker .track-head').scrollWidth<=document.getElementById('tracker').clientWidth+2,'weekly matrix overflows on mobile');
   requireOk(document.querySelector('#tracker .habit-streak'),'per-habit streak not rendered');
   requireOk(document.querySelectorAll('.habit-row').length>0,'mobile habit rows not rendered');

@@ -2,12 +2,12 @@
    and the underlying seven-day check handlers are unchanged. */
 #screen-home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:16px;align-items:start}
 #screen-home>.content{display:block;min-width:0;margin:0}
-.home-secondary,.home-inbox,.home-adventure{display:grid;gap:10px;min-width:0}
+.home-secondary,.home-adventure{display:grid;gap:10px;min-width:0}
 #screen-home .tracker-panel{padding:20px;background:#181d31;border-color:#3b4059;min-width:0}
 .tracker-panel .panel-heading{align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .tracker-title{font-size:21px;font-weight:900;letter-spacing:-.025em;margin:0 0 5px}
 .tracker-today{display:flex;align-items:center;gap:6px;color:#b8c2df;font-size:11px;white-space:nowrap}
-.tracker-today strong{font-size:16px;line-height:1.1;color:#8cebdc;font-variant-numeric:tabular-nums}
+.tracker-today strong{font-size:19px;line-height:1.1;color:#8cebdc;font-variant-numeric:tabular-nums}
 .today-meter{width:58px;height:5px;border-radius:99px;background:#343a54;overflow:hidden;margin-left:3px}
 .today-meter i{display:block;height:100%;width:0;background:#68ddca;border-radius:99px;transition:width .2s}
 .tracker-panel .week-nav{gap:5px;margin:0}
@@ -48,8 +48,6 @@
 .home-disclosure>summary>span{min-width:0;flex:1}
 .home-disclosure>summary>small{font-size:10px;color:#c0b6f2;font-weight:700;text-align:right;max-width:50%;overflow-wrap:anywhere}
 .home-disclosure[open]>summary{border-bottom:1px solid #3b425c}
-.home-disclosure>.ai-review-head,.home-disclosure>.ai-review-slots,.home-disclosure>.ai-review-body,.home-disclosure>.ai-review-history{margin:10px 12px}
-.home-disclosure>.ai-review-head{justify-content:flex-end}
 .home-disclosure>.g7-quest-panel,.home-disclosure>.daily-quest,.home-disclosure>.world-peek,.home-disclosure>.quest-panel{margin:10px 12px}
 .home-disclosure>.quest-panel{padding:12px;border-radius:10px}
 .home-secondary .recap-panel{padding:12px 14px}
