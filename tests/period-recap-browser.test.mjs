@@ -34,7 +34,12 @@ const verify=`<script>
  const ok=(x,m)=>{if(!x)throw Error(m)};
  const state=localStorage.getItem('habit-quest-v1'),xp=$('totalXp').textContent;
  ok(!$('periodRecap').hidden,'report entry unavailable');
- if(mode==='first'){
+ if(mode==='legacy'){
+  ok(document.querySelector('#tracker .habit-streak'),'new HTML cannot render using cached old report JS');
+  $('recapToggle').click();
+  ok(document.querySelector('.recap-streak')?.textContent.endsWith('日'),'legacy module summary missing streak fallback');
+  ok(!$('recapContent').textContent.includes('undefined'),'missing streak value in legacy summary');
+ }else if(mode==='first'){
   ok($('recapBody').hidden&&$('periodRecap').dataset.unread==='true','pending summary must be shown without expanding');
   ok($('recapToggle').textContent.includes('2件'),'both pending reports not indicated');
   $('recapToggle').click();
@@ -82,17 +87,19 @@ test('Chrome: weekly/monthly rollover, independent acknowledgement, history and 
   .replace('</body>',verify+'</body>');
  const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
-  if(pathname==='/index.html'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(app);return}
+  if(pathname==='/index.html'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(new URL(req.url,'http://localhost').searchParams.get('mode')==='legacy'?app.replace('./period-recap.js','./period-recap.js?legacy=1'):app);return}
   if(pathname==='/cloud-config.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end('window.HABIT_QUEST_CLOUD={url:"",anonKey:""};');return}
   if(!/^\/[a-z0-9-]+\.(js|css)$/.test(pathname)||pathname==='/sw.js'){res.writeHead(404);res.end();return}
   const file=path.join(root,pathname.slice(1));
   if(!fs.existsSync(file)){res.writeHead(404);res.end();return}
-  res.writeHead(200,{'Content-Type':pathname.endsWith('.css')?'text/css':'text/javascript; charset=utf-8'});res.end(fs.readFileSync(file));
+  res.writeHead(200,{'Content-Type':pathname.endsWith('.css')?'text/css':'text/javascript; charset=utf-8'});let content=fs.readFileSync(file,'utf8');
+  if(pathname==='/period-recap.js'&&new URL(req.url,'http://localhost').searchParams.has('legacy'))content=content.replace(',habitStreak});','});').replace(',streak:habitStreak({habit:h,checks,end:p.end,activeOn})','');
+  res.end(content);
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'habit-recap-'));
  try{
-  for(const mode of ['first','reopen','next']){
+  for(const mode of ['first','reopen','next','legacy']){
    let output='',errors='';
    const p=spawn(binary,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',
     '--disable-background-networking','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=1800','--dump-dom',

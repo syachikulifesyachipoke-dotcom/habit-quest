@@ -856,6 +856,17 @@ function openStepsHistory(){
  if(!panel.hidden)renderStepsHistory();
 }
 
+// A newly served HTML may coexist briefly with the previous cached JS
+// during PWA activation. Keep the check table usable during that transition.
+function habitStreakFor(h,end,graceToday=false){
+ const args={habit:h,checks:state.checks,end,activeOn:eligibleHabitDay,graceToday};
+ if(typeof recapApi.habitStreak==='function')return recapApi.habitStreak(args);
+ const done=day=>eligibleHabitDay(h,dayKey(day))&&state.checks[dayKey(day)]?.[h.id]===true;
+ let date=parseDay(end),count=0;
+ if(graceToday&&eligibleHabitDay(h,end)&&!done(date))date=addDay(date,-1);
+ while(count<20000&&done(date)){count++;date=addDay(date,-1)}
+ return count;
+}
 function currentGroupStreaks(){
  return window.HabitQuestGroups.streak({
   habits:state.habits,checks:state.checks,today:isoToday(),
@@ -880,7 +891,7 @@ for(const spec of orderedGroups){
  for(const h of list){
   const group=isOuraAutoHabit(h)?'auto':'manual';
  const count=days.filter(d=>eligibleHabitDay(h,dayKey(d))&&checked(d,h.id)).length;
- const streak=recapApi.habitStreak({habit:h,checks:state.checks,end:today,activeOn:eligibleHabitDay,graceToday:true});
+ const streak=habitStreakFor(h,today,true);
  html+=`<div class="habit-row habit-row--${group} ${h.id===window.HabitQuestOuraSteps.WALKING_ID?'habit-row--walking':''}"><div class="habit-info"><div class="habit-icon">${habitIconSvg(h.icon)}</div><div class="habit-label"><button type="button" class="habit-name habit-detail-trigger" data-detail="${esc(h.id)}" title="達成分析を見る">${esc(h.name)}</button><div class="habit-meta"><span class="habit-streak ${streak?'has-streak':''}">${streak}日連続</span><span class="habit-goal">${window.HabitQuestLifecycle.configOn(h,isoToday()).mission?`週${h.target}`:'対象外'}</span></div></div><button class="edit-habit" data-edit="${esc(h.id)}" aria-label="${esc(h.name)}を編集">⋯</button></div><div class="checks">${days.map(d=>{const key=dayKey(d),done=checked(d,h.id),walkingLock=h.id===window.HabitQuestOuraSteps.WALKING_ID&&window.HabitQuestOuraSteps.walkingEligible(key),future=key>today||!eligibleHabitDay(h,key)||walkingLock;return `<div class="check-wrap"><span class="mobile-day ${key===today?'is-today':''}">${['日','月','火','水','木','金','土'][d.getDay()]}${d.getDate()}</span><button type="button" class="check ${done?'checked':''}" data-day="${key}" data-today="${key===today}" data-habit="${esc(h.id)}" ${future?'disabled':''} aria-label="${esc(h.name)} ${key} ${done?'達成済み':'未達成'}" aria-pressed="${done}" data-oura-auto="${done&&(state.ouraAutoKeys||[]).includes(key+'|'+h.id)}">✓</button></div>`}).join('')}</div><div class="rate ${window.HabitQuestLifecycle.configOn(h,isoToday()).mission&&count>=h.target?'done':''}">${window.HabitQuestLifecycle.configOn(h,isoToday()).mission?count+'/'+h.target:count+'日'}</div></div>`}}
 $('tracker').classList.toggle('auto-open',mobileAutoExpanded);$('tracker').innerHTML=html;const percentage=w.target?Math.min(100,Math.round(100*w.done/w.target)):0;$('ring').style.background=`conic-gradient(var(--mint) ${percentage}%,#323851 ${percentage}%)`;$('weekRate').textContent=percentage+'%';$('weekCount').textContent=`${w.done} / ${w.target} 回`;$('homeMissionStatus').textContent=`${w.done} / ${w.target} 回`;const earned=state.rewardedWeeks.includes(dayKey(start));$('chest').classList.toggle('unlocked',earned);$('chestEmoji').innerHTML=habitIconSvg(earned?'trophy':'gift');$('chestTitle').textContent=earned?'週間ミッションクリア！':'ウィークリー宝箱';$('chestText').textContent=earned?'+100 XP を獲得済み':'全目標達成で +100 XP';const keyMilestones=[EVO[stageNo],EVO[stageNo+1],EVO[EVO.length-1]].filter(Boolean);
 $('evoList').innerHTML=[...new Map(keyMilestones.map(e=>[e.lv,e])).values()].map(e=>`<div class="evo-item ${s.level<e.lv?'locked':''} ${e.lv===EVO[stageNo].lv?'current':''}"><div class="evo-emoji">${s.level<e.lv?'◆':e.emoji}</div><div><strong>Lv.${e.lv} ${e.name}</strong><small>${e.desc}</small></div></div>`).join('');
@@ -2102,7 +2113,7 @@ function renderPeriodRecap(){
   const members=reportGroups[g.id]||[];
   if(!members.length)return '';
   return '<div class="recap-row recap-group-label" data-group="'+g.id+'"><strong>'+groupNames[g.id]+'</strong><span></span><span></span></div>'+
-   members.map(item=>{const h=byId.get(item.id);return '<div class="recap-row"><span>'+esc(h.name)+(h.missing?'<small>未取得 '+h.missing+'日</small>':'')+'</span><strong>'+h.done+' / '+h.observed+'</strong><strong class="recap-streak">'+h.streak+'日</strong></div>'}).join('');
+   members.map(item=>{const h=byId.get(item.id);return '<div class="recap-row"><span>'+esc(h.name)+(h.missing?'<small>未取得 '+h.missing+'日</small>':'')+'</span><strong>'+h.done+' / '+h.observed+'</strong><strong class="recap-streak">'+(h.streak??habitStreakFor(item,p.end))+'日</strong></div>'}).join('');
  }).join('');
  const groupRows=groups.map(g=>'<div class="recap-group" data-group="'+g.id+'"><span>'+groupNames[g.id]+'</span><div class="recap-bar" aria-hidden="true"><i style="width:'+Math.round(g.days*100/days)+'%"></i></div><strong>'+g.days+'日</strong></div>').join('');
  $('recapContent').innerHTML='<div class="recap-metrics">'+
