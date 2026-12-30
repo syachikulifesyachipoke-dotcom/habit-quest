@@ -1,5 +1,22 @@
-const cacheName='ai-inbox-static-v2';
-const assets=['./index.html','./style.css','./inbox-core.js','./app.js','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ai-inbox-static-')&&k!==cacheName).map(k=>caches.delete(k)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL('./',self.location.href).pathname))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return;}const relative='./'+u.pathname.split('/').pop();if(!assets.includes(relative))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(cacheName).then(c=>c.put(relative,copy))}return r}).catch(()=>caches.match(relative)))})
+// Retire only the legacy /secretary/ PWA. No application or database access.
+const scope = new URL(self.registration.scope);
+const offline = '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>旧タスク受信箱終了</title><h1>旧タスク受信箱は終了しました</h1><p>独立版 AI INBOX をご利用ください。</p></html>';
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  for (const key of await caches.keys()) {
+    if (key.startsWith('ai-inbox-static-')) await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname) || event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(new URL('index.html', scope), {cache:'no-store'}).then(response => {
+      if (!response.ok) throw new Error('Retired');
+      return response;
+    }).catch(() => new Response(offline, {headers:{'Content-Type':'text/html; charset=utf-8'}})));
+  } else {
+    event.respondWith(new Response('Retired', {status:410}));
+  }
+});
