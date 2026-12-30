@@ -46,7 +46,7 @@ const injection=`<script>
   requireOk(document.querySelectorAll('.game-screen:not([hidden])').length===1,'multiple screens visible');
  }
  requireOk(document.getElementById('settingsDetail').closest('#screen-options'),'settings were not moved into options');
- requireOk(document.querySelectorAll('.group-streak').length===3,'three group streak indicators missing');
+ requireOk(document.querySelectorAll('.tracker-group-streak').length===document.querySelectorAll('.tracker-group-heading:not([data-group="other"])').length,'group streaks must be integrated into populated tracker groups');
  requireOk(document.getElementById('homeStepsValue').textContent==='8,000','home steps did not display imported Oura count');
  requireOk(document.getElementById('homeStepsStatus').dataset.state==='under','exactly 8,000 must NOT qualify');
  requireOk(document.getElementById('homeStepsSync'),'one-click Oura refresh absent');
@@ -184,8 +184,11 @@ const injection=`<script>
   const last=document.getElementById('headerCoins').closest('.resource-pill').getBoundingClientRect();
   requireOk(last.right<=header.right+2,'resource HUD overflows header on narrow screen');
   requireOk(last.left>=header.left-2,'resource HUD is not inside header');
-  requireOk(getComputedStyle(document.querySelector('main>.intro')).order==='0','mobile RPG card not first');
-  requireOk(getComputedStyle(document.querySelector('main>.content')).order==='1','mobile tracker not second');
+  const tracker=document.getElementById('habitCheckPanel').getBoundingClientRect(),review=document.getElementById('aiReviewPanel').getBoundingClientRect();
+  requireOk(tracker.top<review.top,'mobile primary tracker must appear before review');
+  requireOk(!document.getElementById('aiReviewPanel').open,'review should be compact by default');
+  requireOk(document.querySelector('#tracker .track-head').scrollWidth<=document.getElementById('tracker').clientWidth+2,'weekly matrix overflows on mobile');
+  requireOk(document.querySelector('#tracker .habit-streak'),'per-habit streak not rendered');
   requireOk(document.querySelectorAll('.habit-row').length>0,'mobile habit rows not rendered');
   requireOk([...document.querySelectorAll('.habit-row')].some(r=>r.querySelector('[data-day]')),'mobile touch check grid missing');
  }
@@ -226,6 +229,9 @@ test('headless Chrome: lifecycle and JSON backup/import preserve checks and XP',
    ['/g6-gameplay.css',fs.readFileSync(path.join(root,'g6-gameplay.css'),'utf8')],
    ['/period-recap.js',fs.readFileSync(path.join(root,'period-recap.js'),'utf8')],
    ['/period-recap.css',fs.readFileSync(path.join(root,'period-recap.css'),'utf8')],
+   ['/home-dashboard.css',fs.readFileSync(path.join(root,'home-dashboard.css'),'utf8')],
+   ['/ai-review.js',fs.readFileSync(path.join(root,'ai-review.js'),'utf8')],
+   ['/ai-review.css',fs.readFileSync(path.join(root,'ai-review.css'),'utf8')],
    ['/game-shell.css',fs.readFileSync(path.join(root,'game-shell.css'),'utf8')],
    ['/cloud-config.js','window.HABIT_QUEST_CLOUD={url:"",anonKey:""};']
  ]);

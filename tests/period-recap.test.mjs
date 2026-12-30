@@ -60,3 +60,20 @@ test('invalid dates and invalid history offsets do not produce reports',()=>{
  assert.equal(R.period('2027-03-01','day'),null);
  assert.equal(R.period('2027-03-01','month',-1),null);
 });
+
+test('habit streak crosses period boundaries and stops exactly at missing or inactive days',()=>{
+ const habit=L.create({id:'study',name:'学習',target:7},'2026-12-27');
+ const checks={};
+ for(const day of ['2026-12-30','2026-12-31','2027-01-01','2027-01-02'])checks[day]={study:true};
+ const base={habit,checks,activeOn:L.activeOn};
+ assert.equal(R.habitStreak({...base,end:'2027-01-02'}),4);
+ assert.equal(R.habitStreak({...base,end:'2027-01-03'}),0);
+ assert.equal(R.habitStreak({...base,end:'2027-01-03',graceToday:true}),4);
+ assert.equal(R.habitStreak({...base,end:'2027-01-04',graceToday:true}),0);
+ assert.equal(R.habitStreak({...base,end:'2027-01-02',activeOn:(_h,d)=>d!=='2026-12-31'}),2);
+ assert.equal(R.habitStreak({...base,end:'2027-01-02',activeOn:()=>false,graceToday:true}),0);
+ const p=R.period('2027-01-01','month');
+ const report=R.summarize({period:p,habits:[habit],checks,activeOn:L.activeOn,groupFor:G.groupFor,isMissing:()=>false,weekly:()=>({}),stepsFor:()=>null});
+ assert.equal(report.rows[0].streak,2);
+ assert.equal(report.rows[0].done,2);
+});

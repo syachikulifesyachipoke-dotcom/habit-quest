@@ -166,8 +166,6 @@
 /* On phones, the primary action must be visible before the decorative RPG introduction. */
 @media(max-width:760px){
  main{display:flex;flex-direction:column}
- main>.content{order:0;margin-top:4px}
- main>.intro{order:1;margin-top:16px}
  main>.section-v2,main>.extra-accord,main>details{order:2}
  .habit-row,.habit-row--manual,.habit-row--auto{min-height:47px}
  .habit-row .check{height:37px;min-height:37px}
@@ -178,8 +176,6 @@
 }
 
 @media(max-width:760px){
- main>.intro{order:0!important;margin-top:0!important}
- main>.content{order:1!important;margin-top:14px!important}
  main>.section-v2,main>.extra-accord,main>details{order:2}
  .tracker:not(.auto-open) .habit-row--auto{display:grid!important}
  .hero{padding:19px 17px}.hero h2{font-size:24px;margin:8px 0}
@@ -275,6 +271,7 @@
 <link rel="stylesheet" href="./g6-gameplay.css">
 <link rel="stylesheet" href="./period-recap.css">
 <link rel="stylesheet" href="./ai-review.css">
+<link rel="stylesheet" href="./home-dashboard.css">
 </head>
 <body>
 <div class="wrap">
@@ -315,12 +312,18 @@
 <div class="sync-banner" id="appUpdateBanner" role="status" hidden><span>🆕 ゲームの新しいバージョンが利用できます。記録は保持したまま更新できます。</span><button type="button" id="appUpdateApply">更新する</button></div>
 <div class="sync-banner" id="syncBanner" role="status" hidden><span id="syncBannerText">クラウドの同期を確認してください。</span><button type="button" id="syncBannerOpen">同期を確認</button></div>
 <main id="screen-home" class="game-screen is-active" aria-label="ホーム画面">
-<section class="ai-review-panel" id="aiReviewPanel" aria-labelledby="aiReviewTitle">
- <div class="ai-review-head"><div><h2 id="aiReviewTitle">今日の作戦会議</h2><p id="aiReviewNotice" role="status" aria-live="polite">レビューを確認しています</p></div><div><button type="button" id="aiReviewRefresh">更新</button> <button type="button" id="aiReviewCalendar">通知登録</button></div></div>
+<section class="content" aria-label="習慣の記録">
+ <div class="panel tracker-panel" id="habitCheckPanel"><div class="panel-heading"><div><h2 class="tracker-title">習慣チェック</h2><div class="tracker-today"><strong id="todayDone">0/0</strong><span>今日達成</span><span class="today-meter" aria-hidden="true"><i id="todayProgress"></i></span><span id="totalXp" hidden>0</span></div></div><div class="week-nav"><span class="week-range" id="weekRange"></span><button class="btn icon-btn" id="prevWeek" aria-label="前の週">‹</button><button class="btn" id="thisWeek">今週</button><button class="btn icon-btn" id="nextWeek" aria-label="次の週">›</button></div></div><div id="tracker" class="tracker"></div><p class="tracker-note">連続日数は現在の記録（今日が未達なら昨日まで）。</p><div class="tracker-footer"><div class="legend"><span><i class="dot dot-manual"></i>手動</span><span><i class="dot dot-oura"></i>Oura自動</span><span><i class="dot empty"></i>未達</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="archiveJump">休止中 <span id="archiveCount">0</span></button><button class="btn primary" id="addHabit">＋ 追加</button></div></div></div>
+</section>
+<div class="home-secondary">
+ <section class="home-inbox" aria-label="確認する情報">
+<details class="ai-review-panel home-disclosure" id="aiReviewPanel" aria-labelledby="aiReviewTitle">
+ <summary><span id="aiReviewTitle">今日の作戦会議</span><small id="aiReviewNotice" role="status" aria-live="polite">確認中</small></summary>
+ <div class="ai-review-head"><div><button type="button" id="aiReviewRefresh">更新</button> <button type="button" id="aiReviewCalendar">通知登録</button></div></div>
  <div class="ai-review-slots" id="aiReviewSlots"></div>
  <div class="ai-review-body" id="aiReviewBody"></div>
  <div class="ai-review-history" id="aiReviewHistory"></div>
-</section>
+</details>
 <section class="recap-panel" id="periodRecap" aria-labelledby="recapTitle" hidden>
  <div class="recap-head"><div><h2 id="recapTitle">冒険の振り返り</h2><p id="recapNotice" role="status">週次・月次レポート</p></div><button type="button" id="recapToggle" aria-expanded="false" aria-controls="recapBody">レポートを見る</button></div>
  <div id="recapBody" hidden>
@@ -330,8 +333,28 @@
   <div class="recap-footer"><button type="button" class="recap-confirm" id="recapDone">確認した</button></div>
  </div>
 </section>
-<section class="intro">
- <div class="hero"><div class="eyebrow">YOUR DAILY ADVENTURE</div><h2>今日の一歩で、<br><em>未来の自分を進化させる。</em></h2><p class="hero-sub">小さな習慣が経験値になる。1日ずつ積み重ねて、<br>あなただけの相棒を育てていこう。</p><div class="hero-counters"><div class="counter"><strong id="todayDone">0/0</strong><label>今日の達成（進行中の全項目）</label></div><div class="counter"><strong id="totalXp">0</strong><label>開始日以降の XP</label></div></div>
+ </section>
+  <section class="steps-panel" id="stepsHome" aria-label="今日の歩数と歩数履歴">
+ <div class="steps-panel-top">
+  <div><h3>今日の歩数 <small>Oura日別実績</small></h3><div><strong class="steps-value" id="homeStepsValue">—</strong><small> 歩 / 判定は8,001歩以上</small></div></div>
+  <span class="steps-state" id="homeStepsStatus" data-state="unknown">未取得</span>
+ </div>
+ <div class="steps-progress"><div id="homeStepsProgress"></div></div>
+ <div class="steps-foot"><small>スマホのリアルタイム歩数ではありません。<span id="homeStepsLastSync">Ouraの前回取得データ</span></small><div class="steps-actions"><button type="button" id="homeStepsSync">Oura更新</button><button type="button" id="homeStepsOpen">履歴を見る</button></div></div>
+ <p id="stepsSyncNotice" class="oura-sync-warning" role="status" hidden></p>
+ <div id="stepsHistory" class="steps-history" hidden>
+  <div class="steps-history-nav"><button type="button" id="stepsOlder" aria-label="前の月">‹ 前月</button><h4 id="stepsHistoryMonth">月別歩数</h4><button type="button" id="stepsNewer" aria-label="次の月">翌月 ›</button></div>
+  <div id="stepsHistorySummary" class="small-note"></div>
+  <div id="stepsHistoryList" class="steps-list" aria-label="各日付の歩数・8,001歩以上の判定"></div>
+  <p class="small-note">歩数が取得できていない日は「未取得」。2026/11/23以降の歩数達成は、クラウド同期が正常な場合に自動チェックへ反映します。既存チェックの取り消しは行いません。</p>
+ </div>
+</section>
+
+ <section class="home-adventure" aria-label="相棒と冒険">
+ <div class="companion-card"><div class="companion-top"><span class="tag" id="evoTag">✦ 進化のたまご</span><div class="level" id="levelLabel">Lv. 1</div></div><div class="avatar-box" id="avatar"></div><div class="coin-equipped-home" id="coinGearOnHome" aria-label="装備中のアイテム" hidden>✦</div><div class="companion-bottom"><div><div class="companion-title" id="stageName">星のたまご</div><div class="companion-next" id="nextEvolution">Lv.3で次の姿に進化</div></div><div><div class="xp-val" id="xpLabel">0 / 40 XP</div><div class="xp-start-line" id="xpStartLine">XP開始日：ログイン時に確定</div></div></div><div class="progress"><i id="xpBar"></i></div></div>
+
+  <details class="home-disclosure" id="questDisclosure">
+   <summary><span>デイリークエスト</span><small id="homeQuestStatus">行動を始める</small></summary>
  <section class="g7-quest-panel" id="questPanel" data-phase="choose" aria-label="行動を始めるデイリークエスト">
   <div class="g7-quest-top"><div><small class="g7-quest-eyebrow">G7 DAILY QUEST · 行動から始まる冒険</small><strong>今日の一歩を、相棒と始めよう</strong></div><span class="g7-quest-phase" id="questPhaseLabel">出発前</span></div>
   <p class="g7-quest-prompt" id="questPrompt">今から取り組む習慣を選ぶと、クエストが始まります。</p>
@@ -350,11 +373,6 @@
   <div class="g7-boss-preview"><div class="g7-boss-top"><strong id="questBossName">今週のボス</strong><span id="questBossHp">確認中</span></div><div class="g7-boss-meter" aria-label="ボス攻略進捗"><i id="questBossFill"></i></div><p class="g7-boss-note" id="questBossNote">週間ミッションの進捗と連動します。</p></div>
   <p class="g7-quest-note">開始だけでは習慣達成になりません。時間は目安です。従来どおり後からまとめてチェックしても大丈夫です。</p>
  </section>
-  <div class="group-streaks" id="groupStreaks" aria-label="グループ別連続記録">
-   <div class="group-streak" data-group="investment"><div class="group-title">自己投資</div><div class="group-amount"><span id="streakInvestment">0</span> <small>日連続</small></div><div class="group-message" id="streakInvestmentToday">今日の達成待ち</div></div>
-   <div class="group-streak" data-group="wellbeing"><div class="group-title">良習慣</div><div class="group-amount"><span id="streakWellbeing">0</span> <small>日連続</small></div><div class="group-message" id="streakWellbeingToday">今日の達成待ち</div></div>
-   <div class="group-streak" data-group="exercise"><div class="group-title">運動</div><div class="group-amount"><span id="streakExercise">0</span> <small>日連続</small></div><div class="group-message" id="streakExerciseToday">今日の達成待ち</div></div>
-  </div>
  <div class="daily-quest" id="dailyQuest" aria-live="polite"><div class="daily-quest-icon" aria-hidden="true">⚔️</div><div class="daily-quest-main"><strong id="dailyQuestTitle">今日の冒険</strong><small id="dailyQuestText">小さな一歩から始めましょう</small></div><button type="button" class="daily-quest-action" id="dailyQuestJump">習慣へ</button></div>
 
  <div class="world-peek" id="worldPeek" aria-label="相棒との探索エリア">
@@ -365,33 +383,20 @@
    </div>
    <div class="world-progress-track" aria-label="次のエリアへの進捗"><div class="world-progress-bar" id="worldPeekProgress"></div></div>
    <p class="world-today" id="worldTodayText">今日の習慣を達成すると新しい出会いが待っています。</p>
- </div></div>
- <div class="companion-card"><div class="companion-top"><span class="tag" id="evoTag">✦ 進化のたまご</span><div class="level" id="levelLabel">Lv. 1</div></div><div class="avatar-box" id="avatar"></div><div class="coin-equipped-home" id="coinGearOnHome" aria-label="装備中のアイテム" hidden>✦</div><div class="companion-bottom"><div><div class="companion-title" id="stageName">星のたまご</div><div class="companion-next" id="nextEvolution">Lv.3で次の姿に進化</div></div><div><div class="xp-val" id="xpLabel">0 / 40 XP</div><div class="xp-start-line" id="xpStartLine">XP開始日：ログイン時に確定</div></div></div><div class="progress"><i id="xpBar"></i></div></div>
-</section>
-<section class="content">
- <div class="panel"><div class="panel-heading"><div><h3 class="hq-section-heading"><span data-hq-icon="calendar"></span>週間トラッカー</h3><div class="subheading">今日からの達成に +20 XP <span class="mobile-grid-hint">・スマホは1行で7日をチェック</span></div></div><div class="week-nav"><span class="week-range" id="weekRange"></span><button class="btn icon-btn" id="prevWeek" aria-label="前の週">‹</button><button class="btn" id="thisWeek">今週</button><button class="btn icon-btn" id="nextWeek" aria-label="次の週">›</button></div></div><div id="tracker" class="tracker"></div><div class="tracker-footer"><div class="legend"><span><i class="dot dot-manual"></i>手動チェック</span><span><i class="dot dot-oura"></i>Oura自動</span><span><i class="dot empty"></i>未チェック</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="archiveJump">休止中の習慣 <span id="archiveCount">0</span></button><button class="btn primary" id="addHabit">＋ 習慣を追加</button></div></div></div>
- <aside class="side-stack">
-  <section class="steps-panel" id="stepsHome" aria-label="今日の歩数と歩数履歴">
- <div class="steps-panel-top">
-  <div><h3>今日の歩数 <small>Oura日別実績</small></h3><div><strong class="steps-value" id="homeStepsValue">—</strong><small> 歩 / 判定は8,001歩以上</small></div></div>
-  <span class="steps-state" id="homeStepsStatus" data-state="unknown">未取得</span>
  </div>
- <div class="steps-progress"><div id="homeStepsProgress"></div></div>
- <div class="steps-foot"><small>スマホのリアルタイム歩数ではありません。<span id="homeStepsLastSync">Ouraの前回取得データ</span></small><div class="steps-actions"><button type="button" id="homeStepsSync">Oura更新</button><button type="button" id="homeStepsOpen">履歴を見る</button></div></div>
- <p id="stepsSyncNotice" class="oura-sync-warning" role="status" hidden></p>
- <div id="stepsHistory" class="steps-history" hidden>
-  <div class="steps-history-nav"><button type="button" id="stepsOlder" aria-label="前の月">‹ 前月</button><h4 id="stepsHistoryMonth">月別歩数</h4><button type="button" id="stepsNewer" aria-label="次の月">翌月 ›</button></div>
-  <div id="stepsHistorySummary" class="small-note"></div>
-  <div id="stepsHistoryList" class="steps-list" aria-label="各日付の歩数・8,001歩以上の判定"></div>
-  <p class="small-note">歩数が取得できていない日は「未取得」。2026/11/23以降の歩数達成は、クラウド同期が正常な場合に自動チェックへ反映します。既存チェックの取り消しは行いません。</p>
- </div>
-</section>
+
+  </details>
+  <details class="home-disclosure">
+   <summary><span>週間ミッション・冒険の足跡</span><small id="homeMissionStatus">進捗を確認</small></summary>
   <section class="panel quest-panel"><h3 class="hq-section-heading"><span data-hq-icon="trophy"></span>今週のミッション</h3><p class="subheading">週間ミッションONの習慣の目標合計（Ouraも設定可能）</p><div class="quest-row" style="margin-top:20px"><div class="ring" id="ring"><div class="ring-core"><strong id="weekRate">0%</strong><span>達成率</span></div></div><div><div class="quest-title" id="weekCount">0 / 0 回</div><div class="quest-explain">「週◯回」を合計した数字です。習慣の項目数ではありません。</div></div></div><div class="chest" id="chest"><div class="chest-emoji" id="chestEmoji">🎁</div><div><strong id="chestTitle">ウィークリー宝箱</strong><small id="chestText">全目標達成で +100 XP</small></div></div><div class="boss-preview"><div><strong>週間ボスバトル</strong><small id="bossHomeSummary">週間ミッションの達成が攻撃になります</small></div><button type="button" id="bossHomeOpen">バトルへ</button></div>
  <div class="journey-panel" aria-label="冒険の足跡"><div class="journey-head"><strong>🧭 今週の冒険ルート</strong><small id="journeyCount">0 / 7日</small></div><div class="journey-days" id="journeyDays" aria-label="月曜日から日曜日までの冒険の足跡"></div><div class="journey-badge"><span id="journeyBadgeIcon" class="journey-badge-icon">🌱</span><div><strong id="journeyBadgeTitle">旅立ちの準備</strong><small id="journeyBadgeNext">手動習慣を1日達成すると称号を獲得</small></div></div><p class="journey-footnote">手動習慣を1つ達成すると、その日の足跡が残ります。連続でなくても進歩は消えません。</p></div>
  <div class="stats-grid"><div class="mini-stat"><strong id="totalChecks">0</strong><span>累計チェック数</span></div><div class="mini-stat"><strong id="clearWeeks">0</strong><span>目標達成した週</span></div></div></section>
+
+  </details>
   <section class="panel"><h3 class="hq-section-heading"><span data-hq-icon="sparkles"></span>進化図鑑</h3><p class="subheading">レベルを上げると相棒が進化</p><div class="evo-list" id="evoList"></div><details id="evoCatalog" class="evo-catalog"><summary>レベル1〜50の進化図鑑を開く</summary><div id="evoAllList" class="evo-all-list"></div></details></section>
- </aside>
-</section>
+
+ </section>
+</div>
 
 <section class="section-v2 panel v2-panel" id="analyticsSection">
  <div class="v2-title-row"><div><h3 class="hq-section-heading"><span data-hq-icon="chart"></span>習慣分析</h3><p class="subheading">達成記録を、継続の改善につながる数字に変える</p></div><div class="v2-controls"><select id="analysisHabit" aria-label="分析する習慣"></select><select id="analysisPeriod" aria-label="集計期間"><option value="7">直近1週間（7日）</option><option value="30" selected>直近1か月（30日）</option><option value="90">直近3か月（90日）</option><option value="180">直近6か月（180日）</option><option value="365">直近1年（365日）</option></select><button class="btn" id="exportCsv">CSV出力</button></div></div>
@@ -851,36 +856,33 @@ function openStepsHistory(){
  if(!panel.hidden)renderStepsHistory();
 }
 
-function renderGroupStreaks(){
- const data=window.HabitQuestGroups.streak({
+function currentGroupStreaks(){
+ return window.HabitQuestGroups.streak({
   habits:state.habits,checks:state.checks,today:isoToday(),
   start:xpStartDate(),activeOn:window.HabitQuestLifecycle.activeOn
  });
- const names={investment:'Investment',wellbeing:'Wellbeing',exercise:'Exercise'};
- for(const [id,suffix] of Object.entries(names)){
-  const g=data[id];
-  $('streak'+suffix).textContent=String(g.days);
-  $('streak'+suffix+'Today').textContent=!g.hasHabits?'習慣が未登録':g.todayDone?'今日の達成済み':'今日は未達成';
- }
 }
-function render(){const t=parseDay(isoToday()),start=addDay(weekStart(t),offset*7),days=weekDays(start),w=weeklyFor(start),s=stats(),today=isoToday();$('todayDone').textContent=`${displayHabits().filter(h=>checked(t,h.id)).length}/${displayHabits().length}`;renderGroupStreaks();$('totalXp').textContent=s.xp.toLocaleString();
+function render(){const t=parseDay(isoToday()),start=addDay(weekStart(t),offset*7),days=weekDays(start),w=weeklyFor(start),s=stats(),today=isoToday();$('todayDone').textContent=`${displayHabits().filter(h=>checked(t,h.id)).length}/${displayHabits().length}`;const groupStreaks=currentGroupStreaks();$('todayProgress').style.width=(displayHabits().length?100*displayHabits().filter(h=>checked(t,h.id)).length/displayHabits().length:0)+'%';$('totalXp').textContent=s.xp.toLocaleString();
  $('headerXp').textContent=s.xp.toLocaleString('ja-JP');$('xpStartLine').textContent='XP開始 '+(validXpStartDate(state.xpStartDate)||'ログイン時に設定')+'（過去の履歴はXPに含めない）';$('totalChecks').textContent=s.checks.toLocaleString();$('clearWeeks').textContent=s.completedWeeks;$('levelLabel').textContent=`Lv. ${s.level}`;const stage=[...EVO].reverse().find(e=>s.level>=e.lv);const stageNo=EVO.indexOf(stage),next=EVO[stageNo+1];$('evoTag').textContent=`✦ ${stage.tag}`;$('stageName').textContent=stage.name;$('nextEvolution').textContent=next?`Lv.${next.lv}で${next.name}に進化`:'最高段階に到達！';renderAvatar(stageNo);const maxed=s.level>=MAX_LEVEL;
 const into=maxed?threshold(MAX_LEVEL):s.xp-threshold(s.level),needed=maxed?threshold(MAX_LEVEL):threshold(s.level+1)-threshold(s.level);
 $('xpLabel').textContent=maxed?'MAX Lv.50':`${into} / ${needed} XP`;
 $('xpBar').style.width=maxed?'100%':`${Math.max(0,Math.min(100,100*into/needed))}%`;$('weekRange').textContent=`${start.getMonth()+1}/${start.getDate()} – ${days[6].getMonth()+1}/${days[6].getDate()}`;
-let html=`<div class="track-head"><div>習慣 / 週の目標</div>${days.map(d=>`<div class="day ${dayKey(d)===today?'today':''}">${['日','月','火','水','木','金','土'][d.getDay()]}<b>${d.getDate()}</b></div>`).join('')}<div class="rate">達成数</div></div>`;
+let html=`<div class="track-head"><div>習慣 / 連続日数</div>${days.map(d=>`<div class="day ${dayKey(d)===today?'today':''}">${['日','月','火','水','木','金','土'][d.getDay()]}<b>${d.getDate()}</b></div>`).join('')}<div class="rate">達成数</div></div>`;
 if(!displayHabits().length)html+='<div class="empty-habits">現在進行中の習慣はありません。「＋ 習慣を追加」または「休止中の習慣」から再開できます。</div>';
 const groupedHabits=window.HabitQuestGroups.groupHabits(displayHabits());
 const orderedGroups=[...window.HabitQuestGroups.GROUPS,{id:'other',label:'その他'}];
 for(const spec of orderedGroups){
  const list=groupedHabits[spec.id]||[];
  if(!list.length)continue;
- html+='<div class="tracker-group-heading" data-group="'+spec.id+'"><strong>'+esc(spec.label)+'</strong><small>'+list.length+'項目 · '+(spec.id==='other'?'連続記録の対象外':'1つ以上で連続記録')+'</small></div>';
+ const g=groupStreaks[spec.id],suffix={investment:'Investment',wellbeing:'Wellbeing',exercise:'Exercise'}[spec.id];
+ html+='<div class="tracker-group-heading" data-group="'+spec.id+'"><strong>'+esc(spec.label)+'</strong>'+
+ (g?'<small class="tracker-group-streak"><span id="streak'+suffix+'">'+g.days+'</span>日連続 <span class="group-today" id="streak'+suffix+'Today">'+(g.todayDone?'今日達成':'今日未記録')+'</span></small>':'')+'</div>';
  for(const h of list){
   const group=isOuraAutoHabit(h)?'auto':'manual';
  const count=days.filter(d=>eligibleHabitDay(h,dayKey(d))&&checked(d,h.id)).length;
- html+=`<div class="habit-row habit-row--${group} ${h.id===window.HabitQuestOuraSteps.WALKING_ID?'habit-row--walking':''}"><div class="habit-info"><div class="habit-icon">${habitIconSvg(h.icon)}</div><div class="habit-label"><button type="button" class="habit-name habit-detail-trigger" data-detail="${esc(h.id)}" title="達成分析を見る">${esc(h.name)}</button><div class="habit-goal">${window.HabitQuestLifecycle.configOn(h,isoToday()).mission?`週${h.target}回を目標`:'週ミッション対象外'}</div></div><button class="edit-habit" data-edit="${esc(h.id)}" aria-label="${esc(h.name)}を編集">⋯</button></div><div class="checks">${days.map(d=>{const key=dayKey(d),done=checked(d,h.id),walkingLock=h.id===window.HabitQuestOuraSteps.WALKING_ID&&window.HabitQuestOuraSteps.walkingEligible(key),future=key>today||!eligibleHabitDay(h,key)||walkingLock;return `<div class="check-wrap"><span class="mobile-day ${key===today?'is-today':''}">${['日','月','火','水','木','金','土'][d.getDay()]}${d.getDate()}</span><button type="button" class="check ${done?'checked':''}" data-day="${key}" data-habit="${esc(h.id)}" ${future?'disabled':''} aria-label="${esc(h.name)} ${key} ${done?'達成済み':'未達成'}" aria-pressed="${done}" data-oura-auto="${done&&(state.ouraAutoKeys||[]).includes(key+'|'+h.id)}">✓</button></div>`}).join('')}</div><div class="rate ${window.HabitQuestLifecycle.configOn(h,isoToday()).mission&&count>=h.target?'done':''}">${window.HabitQuestLifecycle.configOn(h,isoToday()).mission?count+'/'+h.target:count+'日'}</div></div>`}}
-$('tracker').classList.toggle('auto-open',mobileAutoExpanded);$('tracker').innerHTML=html;const percentage=w.target?Math.min(100,Math.round(100*w.done/w.target)):0;$('ring').style.background=`conic-gradient(var(--mint) ${percentage}%,#323851 ${percentage}%)`;$('weekRate').textContent=percentage+'%';$('weekCount').textContent=`${w.done} / ${w.target} 回`;const earned=state.rewardedWeeks.includes(dayKey(start));$('chest').classList.toggle('unlocked',earned);$('chestEmoji').innerHTML=habitIconSvg(earned?'trophy':'gift');$('chestTitle').textContent=earned?'週間ミッションクリア！':'ウィークリー宝箱';$('chestText').textContent=earned?'+100 XP を獲得済み':'全目標達成で +100 XP';const keyMilestones=[EVO[stageNo],EVO[stageNo+1],EVO[EVO.length-1]].filter(Boolean);
+ const streak=recapApi.habitStreak({habit:h,checks:state.checks,end:today,activeOn:eligibleHabitDay,graceToday:true});
+ html+=`<div class="habit-row habit-row--${group} ${h.id===window.HabitQuestOuraSteps.WALKING_ID?'habit-row--walking':''}"><div class="habit-info"><div class="habit-icon">${habitIconSvg(h.icon)}</div><div class="habit-label"><button type="button" class="habit-name habit-detail-trigger" data-detail="${esc(h.id)}" title="達成分析を見る">${esc(h.name)}</button><div class="habit-meta"><span class="habit-streak ${streak?'has-streak':''}">${streak}日連続</span><span class="habit-goal">${window.HabitQuestLifecycle.configOn(h,isoToday()).mission?`週${h.target}`:'対象外'}</span></div></div><button class="edit-habit" data-edit="${esc(h.id)}" aria-label="${esc(h.name)}を編集">⋯</button></div><div class="checks">${days.map(d=>{const key=dayKey(d),done=checked(d,h.id),walkingLock=h.id===window.HabitQuestOuraSteps.WALKING_ID&&window.HabitQuestOuraSteps.walkingEligible(key),future=key>today||!eligibleHabitDay(h,key)||walkingLock;return `<div class="check-wrap"><span class="mobile-day ${key===today?'is-today':''}">${['日','月','火','水','木','金','土'][d.getDay()]}${d.getDate()}</span><button type="button" class="check ${done?'checked':''}" data-day="${key}" data-today="${key===today}" data-habit="${esc(h.id)}" ${future?'disabled':''} aria-label="${esc(h.name)} ${key} ${done?'達成済み':'未達成'}" aria-pressed="${done}" data-oura-auto="${done&&(state.ouraAutoKeys||[]).includes(key+'|'+h.id)}">✓</button></div>`}).join('')}</div><div class="rate ${window.HabitQuestLifecycle.configOn(h,isoToday()).mission&&count>=h.target?'done':''}">${window.HabitQuestLifecycle.configOn(h,isoToday()).mission?count+'/'+h.target:count+'日'}</div></div>`}}
+$('tracker').classList.toggle('auto-open',mobileAutoExpanded);$('tracker').innerHTML=html;const percentage=w.target?Math.min(100,Math.round(100*w.done/w.target)):0;$('ring').style.background=`conic-gradient(var(--mint) ${percentage}%,#323851 ${percentage}%)`;$('weekRate').textContent=percentage+'%';$('weekCount').textContent=`${w.done} / ${w.target} 回`;$('homeMissionStatus').textContent=`${w.done} / ${w.target} 回`;const earned=state.rewardedWeeks.includes(dayKey(start));$('chest').classList.toggle('unlocked',earned);$('chestEmoji').innerHTML=habitIconSvg(earned?'trophy':'gift');$('chestTitle').textContent=earned?'週間ミッションクリア！':'ウィークリー宝箱';$('chestText').textContent=earned?'+100 XP を獲得済み':'全目標達成で +100 XP';const keyMilestones=[EVO[stageNo],EVO[stageNo+1],EVO[EVO.length-1]].filter(Boolean);
 $('evoList').innerHTML=[...new Map(keyMilestones.map(e=>[e.lv,e])).values()].map(e=>`<div class="evo-item ${s.level<e.lv?'locked':''} ${e.lv===EVO[stageNo].lv?'current':''}"><div class="evo-emoji">${s.level<e.lv?'◆':e.emoji}</div><div><strong>Lv.${e.lv} ${e.name}</strong><small>${e.desc}</small></div></div>`).join('');
 $('evoAllList').innerHTML=LEVEL_ATLAS.map(item=>`<div class="evo-level ${item.lv<=s.level?'unlocked':'locked'} ${item.major?'milestone':''} ${item.lv===s.level?'current':''}"><span class="evo-level-num">Lv.${item.lv}</span><span class="evo-level-name">${item.major?(item.lv<=s.level?EVO.find(e=>e.lv===item.lv).emoji:'◆')+' '+esc(item.label):esc(item.label)}</span><span class="evo-level-state">${item.lv<=s.level?'達成':'未解放'}</span></div>`).join('');
 renderQuestLoop(today,renderDailyAdventure(today));renderAnalytics();renderArchivedHabits();renderArt();renderOura();updateOuraAutoStatus();renderGamePanels();renderWeeklyBoss();renderStepsPanel();renderPeriodRecap();}
@@ -1281,6 +1283,7 @@ function renderQuestLoop(today,daily){
  }else{
   $('questPrompt').textContent='今は挑戦できる手動習慣がありません。休息の日にしましょう。';
  }
+ $('homeQuestStatus').textContent=phase==='active'?'挑戦中':phase==='completed'?'達成済み':'行動を始める';
  $('questActiveName').textContent=model.habitName||'今日の冒険';
  setQuestClock(model);
  if(phase!=='completed')questImpactCopy='';
@@ -2065,11 +2068,9 @@ function renderPeriodRecap(){
  panel.hidden=!first||!['week','month'].some(k=>recapCanBrowse(recapApi.period(today,k)));
  if(panel.hidden)return;
  const pending=recapPending();
- if(!recapExpanded&&pending.length){
-  recapKind=pending[0].kind;recapOffset=0;recapExpanded=true;
- }
  $('recapNotice').textContent=pending.length?pending.map(p=>p.kind==='week'?'先週':'先月').join('・')+'のレポートが届きました':'終了した週・月の記録を確認できます';
- $('recapToggle').textContent=recapExpanded?'閉じる':'レポートを見る';
+ panel.dataset.unread=String(pending.length>0);
+ $('recapToggle').textContent=recapExpanded?'閉じる':pending.length?'未確認 '+pending.length+'件':'レポートを見る';
  $('recapToggle').setAttribute('aria-expanded',String(recapExpanded));
  $('recapBody').hidden=!recapExpanded;
  if(!recapExpanded)return;
@@ -2095,7 +2096,14 @@ function renderPeriodRecap(){
   (missionWeeks.length?'週ミッション '+mission+' / '+missionWeeks.length+' 週達成（月内の日曜で集計）':'週間ミッション対象なし');
  const bossText=recapKind==='week'&&boss&&boss.state!=='no-mission'?
   '<br>'+esc(boss.name)+'：'+(boss.isDefeated?'討伐成功':'残りHP '+boss.hp+' / '+boss.totalHp)+(boss.awardRetained?'（獲得済み実績）':''):'';
- const rows=report.rows.map(h=>'<div class="recap-row"><span>'+esc(h.name)+'</span><span><strong>'+h.done+' / '+h.observed+'日</strong>'+ (h.missing?'<small>Oura未取得 '+h.missing+'日</small>':'')+'</span></div>').join('');
+ const byId=new Map(report.rows.map(h=>[h.id,h]));
+ const reportGroups=window.HabitQuestGroups.groupHabits(state.habits.filter(h=>byId.has(h.id)));
+ const rows=groups.map(g=>{
+  const members=reportGroups[g.id]||[];
+  if(!members.length)return '';
+  return '<div class="recap-row recap-group-label" data-group="'+g.id+'"><strong>'+groupNames[g.id]+'</strong><span></span><span></span></div>'+
+   members.map(item=>{const h=byId.get(item.id);return '<div class="recap-row"><span>'+esc(h.name)+(h.missing?'<small>未取得 '+h.missing+'日</small>':'')+'</span><strong>'+h.done+' / '+h.observed+'</strong><strong class="recap-streak">'+h.streak+'日</strong></div>'}).join('');
+ }).join('');
  const groupRows=groups.map(g=>'<div class="recap-group" data-group="'+g.id+'"><span>'+groupNames[g.id]+'</span><div class="recap-bar" aria-hidden="true"><i style="width:'+Math.round(g.days*100/days)+'%"></i></div><strong>'+g.days+'日</strong></div>').join('');
  $('recapContent').innerHTML='<div class="recap-metrics">'+
   '<div class="recap-metric"><span>習慣の達成回数</span><strong>'+report.checks+'回</strong></div>'+
@@ -2103,8 +2111,8 @@ function renderPeriodRecap(){
   '<div class="recap-metric"><span>8,001歩以上の日</span><strong>'+(report.steps.observed?report.steps.achieved+'/'+report.steps.observed+'日':'—')+'</strong></div></div>'+
   '<div class="recap-boss">'+esc(quest)+bossText+'</div>'+
   '<h3 class="recap-section-title">グループ別の実施日数</h3>'+groupRows+
-  '<h3 class="recap-section-title">習慣ごとの記録（達成 / 計測・対象日）</h3><div class="recap-list">'+(rows||'<div class="recap-row">対象習慣の記録はありません。</div>')+'</div>'+
-  '<p class="recap-note">保存済みの記録から集計しています。Ouraは未取得・未反映の可能性があり、同期後に数字が更新されます。歩数の分母は取得日数です。グループは同日に複数達成しても1日と数えます。</p>';
+  '<h3 class="recap-section-title">習慣別の記録</h3><div class="recap-list"><div class="recap-row recap-column-head"><span>習慣</span><span>達成 / 対象日</span><span>期末連続</span></div>'+(rows||'<div class="recap-row">対象習慣の記録はありません。</div>')+'</div>'+
+  '<p class="recap-note">保存済みの記録から集計しています。Ouraは未取得・未反映の可能性があり、同期後に数字が更新されます。歩数の分母は取得日数です。グループは同日に複数達成しても1日。期末連続は終了日からさかのぼった確認済み連続日数です。</p>';
 }
 function closePeriodRecap(){
  if(recapOffset===0&&recapDisplayed&&recapScope&&recapOwner()===recapScope){
@@ -2114,7 +2122,7 @@ function closePeriodRecap(){
  }
  recapExpanded=false;recapOffset=0;renderPeriodRecap();
 }
-$('recapToggle').onclick=()=>{if(recapExpanded){closePeriodRecap();return}recapExpanded=true;recapKind='week';recapOffset=0;renderPeriodRecap()};
+$('recapToggle').onclick=()=>{if(recapExpanded){recapExpanded=false;renderPeriodRecap();return}recapExpanded=true;recapKind=recapPending()[0]?.kind||(recapCanBrowse(recapApi.period(isoToday(),'week'))?'week':'month');recapOffset=0;renderPeriodRecap()};
 $('recapDone').onclick=closePeriodRecap;
 $('recapWeek').onclick=()=>{recapKind='week';recapOffset=0;renderPeriodRecap()};
 $('recapMonth').onclick=()=>{recapKind='month';recapOffset=0;renderPeriodRecap()};
